@@ -1,6 +1,12 @@
+import { fileURLToPath } from 'url';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const HTML_FILE = path.join(__dirname, 'carbon_assessment_gemini.html');
 
 const PORT = process.env.PORT || 3000;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
