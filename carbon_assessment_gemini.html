@@ -358,6 +358,12 @@ hr.div{border:none;border-top:1px solid var(--border);margin:10px 0}
 
 </style>
 
+
+<script>
+/* V13: suppress browser alert popups without changing existing program flow */
+window.alert = function(){};
+</script>
+
 </head>
 
 <body>
@@ -1964,7 +1970,7 @@ function importAI(){
   _aiData.fields.forEach(f=>addToDailyField(f.ef_key,Number(f.value)||0));
   if(_aiData.date&&/^\d{4}-\d{2}-\d{2}$/.test(_aiData.date)){var d=new Date(_aiData.date+'T12:00:00');if(!isNaN(d))currentDate=d;updateDateLabel();}
   document.getElementById('d_note').value='นำเข้าจาก Gemini Vision: '+(_aiData.doc_type||'เอกสาร')+(_aiData.notes?' | '+_aiData.notes:'');
-  calcDaily();goPage('daily');alert('✅ นำข้อมูลจาก AI เข้าฟอร์มแล้ว — กรุณาตรวจสอบก่อนบันทึก');
+  calcDaily();goPage('daily');
 }
 
 function addToDailyField(key,value){var id=AI_FIELD_MAP[key],el=document.getElementById(id);if(!el)return false;el.value=((parseFloat(el.value)||0)+value).toFixed(2);return true;}
