@@ -1,0 +1,6 @@
+node_modules/
+.env
+*.log
+
+# Local launcher may contain a secret API key
+START_LOCAL_V9.bat

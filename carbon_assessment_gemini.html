@@ -1,0 +1,2524 @@
+Content is user-generated and unverified.
+
+
+
+
+
+7
+
+Learn how to customize
+
+<!DOCTYPE html>
+
+<html lang="th">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Carbon Assessment — โรงแปรรูปกาแฟ (TGO)</title>
+
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+:root{
+
+  --bg:#f4f1ec;--card:#fff;--border:#e2ddd6;--text:#1c1917;--muted:#78716c;--faint:#a8a29e;
+
+  --accent:#15803d;--accent-l:#dcfce7;--warn:#b45309;--warn-l:#fef3c7;
+
+  --danger:#b91c1c;--danger-l:#fee2e2;--blue:#1d4ed8;--blue-l:#dbeafe;
+
+  --s1:#166534;--s2:#1e40af;--s3:#92400e;
+
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{font-family:'IBM Plex Sans Thai',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+
+
+/* ===== TOP BAR ===== */
+
+.topbar{background:var(--text);color:#fff;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:52px;position:sticky;top:0;z-index:200}
+
+.topbar-brand{display:flex;align-items:center;gap:10px}
+
+.topbar-brand h1{font-size:14px;font-weight:600;letter-spacing:.02em}
+
+.topbar-brand p{font-size:10px;color:#a8a29e}
+
+.tgo-pill{background:#15803d22;border:1px solid #15803d55;color:#86efac;font-size:10px;padding:2px 8px;border-radius:20px;font-weight:500;font-family:'IBM Plex Mono',monospace;white-space:nowrap}
+
+
+
+/* ===== SIDEBAR NAV ===== */
+
+.layout{display:flex;min-height:calc(100vh - 52px)}
+
+.sidebar{width:210px;background:#fff;border-right:1px solid var(--border);padding:16px 0;flex-shrink:0;position:sticky;top:52px;height:calc(100vh - 52px);overflow-y:auto}
+
+.nav-section{font-size:9px;font-weight:700;color:var(--faint);letter-spacing:.1em;padding:14px 18px 6px;text-transform:uppercase}
+
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 18px;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;border:none;background:none;width:100%;text-align:left;font-family:inherit;transition:all .15s;border-left:3px solid transparent}
+
+.nav-item:hover{background:#faf9f7;color:var(--text)}
+
+.nav-item.on{background:#f0fdf4;color:var(--accent);border-left-color:var(--accent);font-weight:600}
+
+.nav-item .ni{font-size:16px;width:20px;text-align:center}
+
+.nav-divider{border:none;border-top:1px solid var(--border);margin:8px 0}
+
+
+
+/* ===== MAIN CONTENT ===== */
+
+.main{flex:1;padding:20px 24px 60px;max-width:800px}
+
+.page{display:none}.page.on{display:block}
+
+.page-title{font-size:18px;font-weight:700;margin-bottom:4px}
+
+.page-sub{font-size:11px;color:var(--muted);margin-bottom:18px}
+
+
+
+/* ===== CARD ===== */
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+
+.card-title{font-size:13px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+
+.card-sub{font-size:11px;font-weight:600;color:var(--muted);margin:12px 0 7px;padding-left:10px;border-left:3px solid var(--border)}
+
+
+
+/* ===== GRID ===== */
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px}
+
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-bottom:10px}
+
+
+
+/* ===== FIELD ===== */
+
+.f{display:flex;flex-direction:column;gap:3px}
+
+.f label{font-size:10px;color:var(--muted);font-weight:500}
+
+.f input,.f select,.f textarea{font-size:12px;padding:6px 9px;border:1px solid var(--border);border-radius:7px;background:#faf9f7;color:var(--text);font-family:inherit;width:100%}
+
+.f input:focus,.f select:focus{outline:none;border-color:#aaa;background:#fff}
+
+.ef{font-size:9.5px;color:var(--accent);font-weight:500;margin-top:2px;font-family:'IBM Plex Mono',monospace}
+
+.hint{font-size:9.5px;color:var(--faint);margin-top:2px;line-height:1.4}
+
+
+
+/* ===== BUTTONS ===== */
+
+.btn-p{background:var(--text);color:#fff;border:none;border-radius:8px;padding:9px 18px;font-size:13px;font-weight:600;cursor:pointer;width:100%;margin-top:6px;font-family:inherit}
+
+.btn-p:hover{background:#333}
+
+.btn-o{background:none;border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-size:12px;cursor:pointer;color:var(--text);font-family:inherit}
+
+.btn-o:hover{background:#faf9f7}
+
+.btn-g{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:9px 18px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px}
+
+.btn-g:hover{background:#166534}
+
+.btn-g:disabled{background:var(--faint);cursor:not-allowed}
+
+
+
+/* ===== PERIOD TABS ===== */
+
+.period-tabs{display:flex;gap:6px;margin-bottom:14px}
+
+.pt{flex:1;padding:9px;text-align:center;font-size:12px;font-family:inherit;border:1px solid var(--border);border-radius:8px;background:none;color:var(--muted);cursor:pointer;font-weight:500}
+
+.pt.on{background:var(--text);color:#fff;border-color:var(--text)}
+
+
+
+/* ===== DATE NAV ===== */
+
+.date-row{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+
+.date-nav{display:flex;align-items:center;gap:4px;background:#faf9f7;border:1px solid var(--border);border-radius:8px;padding:4px 8px}
+
+.date-nav button{background:none;border:none;cursor:pointer;color:var(--muted);font-size:16px;padding:0 3px;line-height:1}
+
+.date-nav button:hover{color:var(--text)}
+
+.date-label{font-size:12px;font-weight:600;font-family:'IBM Plex Mono',monospace;min-width:130px;text-align:center}
+
+.period-note{background:var(--blue-l);border:1px solid #93c5fd;border-radius:8px;padding:7px 11px;font-size:11px;color:var(--blue);margin-bottom:12px}
+
+
+
+/* ===== SUMMARY BOXES ===== */
+
+.sum-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0}
+
+.sum-box{background:#faf9f7;border:1px solid var(--border);border-radius:9px;padding:10px 12px;text-align:center}
+
+.sv{font-size:19px;font-weight:700;font-family:'IBM Plex Mono',monospace;line-height:1}
+
+.sl{font-size:10px;color:var(--muted);margin-top:3px}
+
+.ss{font-size:9px;color:var(--faint);margin-top:1px}
+
+.sv-s1{color:var(--s1)}.sv-s2{color:var(--s2)}.sv-s3{color:var(--s3)}
+
+
+
+/* ===== LOT CARD ===== */
+
+.lot-card{border:1px solid var(--border);border-radius:8px;padding:9px 12px;margin-bottom:7px;background:#faf9f7}
+
+.lot-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}
+
+.del-btn{background:none;border:none;cursor:pointer;color:var(--faint);font-size:16px;padding:0;line-height:1}
+
+.del-btn:hover{color:var(--danger)}
+
+.bg-wet{background:var(--warn-l);color:var(--warn);font-size:9.5px;padding:1px 6px;border-radius:4px;font-weight:600;display:inline-block}
+
+.bg-dry{background:var(--accent-l);color:var(--accent);font-size:9.5px;padding:1px 6px;border-radius:4px;font-weight:600;display:inline-block}
+
+.mode-toggle{display:flex;gap:5px;margin-bottom:10px}
+
+.mtb{flex:1;padding:7px;border:1px solid var(--border);border-radius:7px;font-size:11px;cursor:pointer;background:none;color:var(--muted);text-align:center;font-family:inherit}
+
+.mtb.sel{background:#faf9f7;color:var(--text);font-weight:600;border-color:#aaa}
+
+
+
+/* ===== BAR CHART ===== */
+
+.bar-row{margin-bottom:7px}
+
+.bar-lbl{display:flex;justify-content:space-between;font-size:10.5px;margin-bottom:2px}
+
+.bar-track{background:#f0f0ee;border-radius:3px;height:9px;overflow:hidden}
+
+.bar-fill{height:100%;border-radius:3px;transition:width .4s}
+
+.c1{background:var(--s1)}.c2{background:var(--s2)}.c3{background:var(--s3)}
+
+
+
+/* ===== TABLE ===== */
+
+table{width:100%;border-collapse:collapse;font-size:11px}
+
+th{text-align:left;color:var(--muted);font-weight:600;padding:6px 7px;border-bottom:1px solid var(--border);font-size:10px}
+
+td{padding:6px 7px;border-bottom:1px solid #f5f4f1;vertical-align:middle}
+
+tr:last-child td{border-bottom:none}
+
+tr:hover td{background:#faf9f7}
+
+.mono{font-family:'IBM Plex Mono',monospace}
+
+
+
+/* ===== ALERTS ===== */
+
+.tip{background:var(--accent-l);border:1px solid #bbf7d0;border-radius:8px;padding:8px 11px;font-size:11px;color:#166534;margin-top:7px;line-height:1.6}
+
+.warn-box{background:var(--warn-l);border:1px solid #fcd34d;border-radius:8px;padding:8px 11px;font-size:11px;color:var(--warn);margin-top:7px;line-height:1.6}
+
+.err-box{background:var(--danger-l);border:1px solid #fca5a5;border-radius:8px;padding:8px 11px;font-size:11px;color:var(--danger);margin-top:7px}
+
+.tgo-tag{background:var(--blue-l);color:var(--blue);font-size:9px;padding:1px 5px;border-radius:4px;font-weight:600;display:inline-block}
+
+.sb{display:inline-block;font-size:9px;padding:1px 5px;border-radius:4px;font-weight:600}
+
+.sb1{background:#dcfce7;color:var(--s1)}.sb2{background:var(--blue-l);color:var(--s2)}.sb3{background:var(--warn-l);color:var(--s3)}
+
+hr.div{border:none;border-top:1px solid var(--border);margin:10px 0}
+
+
+
+/* ===== UPLOAD ===== */
+
+.upload-zone{border:2px dashed var(--border);border-radius:12px;padding:28px 20px;text-align:center;cursor:pointer;background:#faf9f7;position:relative;transition:all .2s}
+
+.upload-zone:hover,.upload-zone.drag{border-color:var(--accent);background:var(--accent-l)}
+
+.upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+
+.img-preview{display:none;margin-top:12px;position:relative}
+
+.img-preview img{width:100%;max-height:260px;object-fit:contain;border-radius:8px;border:1px solid var(--border)}
+
+.img-preview .rm-btn{position:absolute;top:6px;right:6px;background:#fff;border:1px solid var(--border);border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer;font-family:inherit}
+
+.ai-box{background:var(--accent-l);border:1px solid #86efac;border-radius:10px;padding:14px;margin-top:12px}
+
+.ai-fields{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:8px}
+
+.ai-field{background:#fff;border-radius:7px;padding:8px 10px;border:1px solid #bbf7d0}
+
+.af-label{font-size:10px;color:var(--muted)}
+
+.af-val{font-size:13px;font-weight:700;font-family:'IBM Plex Mono',monospace;color:var(--accent);margin-top:2px}
+
+.af-unit{font-size:9.5px;color:var(--faint)}
+
+.load-bar{display:none;height:3px;background:var(--border);border-radius:4px;overflow:hidden;margin-top:8px}
+
+.load-bar.show{display:block}
+
+.load-fill{height:100%;background:var(--accent);border-radius:4px;animation:ldanim 1.5s ease-in-out infinite}
+
+@keyframes ldanim{0%{width:0%}50%{width:80%}100%{width:100%}}
+
+
+
+/* ===== EF TABLE ===== */
+
+.ef-table{font-size:11px}
+
+.ef-table th{font-size:10px}
+
+.ef-table td:nth-child(3){font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--text)}
+
+.ef-row-fuel td:first-child{color:var(--s1);font-weight:600}
+
+.ef-row-elec td:first-child{color:var(--s2);font-weight:600}
+
+.ef-row-trans td:first-child{color:var(--s3);font-weight:600}
+
+.ef-row-proc td:first-child{color:var(--warn);font-weight:600}
+
+
+
+/* ===== DASHBOARD ===== */
+
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+
+.dash-big{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px}
+
+.dash-num{font-size:32px;font-weight:700;font-family:'IBM Plex Mono',monospace;line-height:1}
+
+.dash-lbl{font-size:11px;color:var(--muted);margin-top:5px}
+
+
+
+/* ===== LOG TABLE ===== */
+
+.del-log{background:none;border:none;cursor:pointer;color:var(--faint);font-size:15px;padding:0}
+
+.del-log:hover{color:var(--danger)}
+
+.tot-num{font-size:26px;font-weight:700}
+
+
+
+@media(max-width:700px){
+
+  .sidebar{display:none}
+
+  .g3,.g4{grid-template-columns:1fr 1fr}
+
+  .ai-fields{grid-template-columns:1fr 1fr}
+
+  .dash-grid{grid-template-columns:1fr}
+
+  .main{padding:14px 12px 60px}
+
+  /* mobile bottom nav */
+
+  .mobile-nav{display:flex!important}
+
+}
+
+.mobile-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);z-index:200}
+
+.mnav-btn{flex:1;padding:10px 4px 12px;font-size:9px;font-family:inherit;border:none;background:none;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+
+.mnav-btn .mni{font-size:18px}
+
+.mnav-btn.on{color:var(--accent);font-weight:600}
+
+</style>
+
+</head>
+
+<body>
+
+
+
+<!-- TOP BAR -->
+
+<div class="topbar">
+
+  <div class="topbar-brand">
+
+    <div>
+
+      <h1>🌿 Carbon Assessment — โรงแปรรูปกาแฟ</h1>
+
+      <p>ระบบประเมิน GHG ครบวงจร สำหรับวิสาหกิจชุมชน</p>
+
+    </div>
+
+  </div>
+
+  <span class="tgo-pill">TGO EF 2565–2566</span>
+
+</div>
+
+
+
+<!-- LAYOUT -->
+
+<div class="layout">
+
+
+
+<!-- SIDEBAR -->
+
+<nav class="sidebar">
+
+  <div class="nav-section">ภาพรวม</div>
+
+  <button class="nav-item on" onclick="goPage('dashboard')"><span class="ni">📊</span>Dashboard</button>
+
+
+
+  <div class="nav-section">บันทึกข้อมูล</div>
+
+  <button class="nav-item" onclick="goPage('daily')"><span class="ni">📝</span>บันทึกรายวัน/เดือน</button>
+
+  <button class="nav-item" onclick="goPage('image')"><span class="ni">📷</span>อ่านจากภาพ (AI)</button>
+
+  <button class="nav-item" onclick="goPage('log')"><span class="ni">📋</span>ประวัติ &amp; สรุป</button>
+
+
+
+  <hr class="nav-divider">
+
+  <div class="nav-section">ประเมินประจำปี</div>
+
+  <button class="nav-item" onclick="goPage('info')"><span class="ni">🏢</span>ข้อมูลโรงงาน</button>
+
+  <button class="nav-item" onclick="goPage('lots')"><span class="ni">📦</span>ล็อตรับแปรรูป</button>
+
+  <button class="nav-item" onclick="goPage('energy')"><span class="ni">⚡</span>พลังงาน (ปีรวม)</button>
+
+  <button class="nav-item" onclick="goPage('logistics')"><span class="ni">🚛</span>ขนส่ง / วัสดุ</button>
+
+  <button class="nav-item" onclick="goPage('result')"><span class="ni">📈</span>ผลประเมินประจำปี</button>
+
+  <button class="nav-item" onclick="goPage('allocation')"><span class="ni">⚖️</span>ปันส่วนคาร์บอน (CFP)</button>
+
+
+
+  <hr class="nav-divider">
+
+  <div class="nav-section">อ้างอิง</div>
+
+  <button class="nav-item" onclick="goPage('efdb')"><span class="ni">🗂️</span>ฐานข้อมูล EF (TGO)</button>
+
+</nav>
+
+
+
+<!-- MAIN -->
+
+<div class="main">
+
+
+
+<!-- ===== PAGE: DASHBOARD ===== -->
+
+<div class="page on" id="page-dashboard">
+
+  <div class="page-title">📊 Dashboard</div>
+
+  <div class="page-sub">ภาพรวมการปล่อย GHG — อ้างอิง TGO (อบก.) ทั้งหมด</div>
+
+
+
+  <div class="dash-grid">
+
+    <div class="dash-big">
+
+      <div class="dash-num" id="db-total" style="color:var(--text)">0.000</div>
+
+      <div class="dash-lbl">GHG รวมสะสม (บันทึกรายวัน/เดือน)</div>
+
+      <div style="font-size:10px;color:var(--faint);margin-top:3px;font-family:'IBM Plex Mono',monospace">kgCO₂e</div>
+
+    </div>
+
+    <div class="dash-big">
+
+      <div class="dash-num" id="db-ann" style="color:var(--accent)">0.000</div>
+
+      <div class="dash-lbl">GHG ประเมินประจำปี (Annual)</div>
+
+      <div style="font-size:10px;color:var(--faint);margin-top:3px;font-family:'IBM Plex Mono',monospace">tCO₂e/ปี</div>
+
+    </div>
+
+  </div>
+
+  <div class="sum-row">
+
+    <div class="sum-box"><div class="sv sv-s1" id="db-s1">0.000</div><div class="sl">Scope 1</div><div class="ss">kgCO₂e สะสม</div></div>
+
+    <div class="sum-box"><div class="sv sv-s2" id="db-s2">0.000</div><div class="sl">Scope 2</div><div class="ss">kgCO₂e สะสม</div></div>
+
+    <div class="sum-box"><div class="sv sv-s3" id="db-s3">0.000</div><div class="sl">Scope 3</div><div class="ss">kgCO₂e สะสม</div></div>
+
+    <div class="sum-box"><div class="sv" id="db-entries" style="color:var(--blue)">0</div><div class="sl">รายการบันทึก</div><div class="ss">รายการ</div></div>
+
+  </div>
+
+
+
+  <div class="card">
+
+    <div class="card-title">📅 รายการล่าสุด (5 รายการ)</div>
+
+    <div style="overflow-x:auto"><table>
+
+      <thead><tr><th>วันที่</th><th>Scope1</th><th>Scope2</th><th>Scope3</th><th>รวม (kgCO₂e)</th><th>หมายเหตุ</th></tr></thead>
+
+      <tbody id="db-recent"></tbody>
+
+    </table></div>
+
+  </div>
+
+
+
+  <div class="card">
+
+    <div class="card-title">⚡ เริ่มต้นใช้งาน</div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+
+      <button class="btn-p" onclick="goPage('daily')" style="margin-top:0">📝 บันทึกข้อมูลวันนี้</button>
+
+      <button class="btn-p" onclick="goPage('image')" style="margin-top:0;background:var(--accent)">📷 อ่านจากภาพ (AI)</button>
+
+      <button class="btn-p" onclick="goPage('info')" style="margin-top:0;background:var(--blue)">📋 ประเมินประจำปี</button>
+
+      <button class="btn-p" onclick="goPage('efdb')" style="margin-top:0;background:var(--warn)">🗂️ ดูค่า EF TGO</button>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<!-- ===== PAGE: DAILY ENTRY ===== -->
+
+<div class="page" id="page-daily">
+
+  <div class="page-title">📝 บันทึกข้อมูลรายวัน / รายเดือน</div>
+
+  <div class="page-sub">กรอกข้อมูลการใช้พลังงานและกิจกรรม | ค่า EF อ้างอิง TGO ทั้งหมด</div>
+
+
+
+  <div class="card">
+
+    <div class="card-title">📅 ช่วงเวลาที่บันทึก</div>
+
+    <div class="period-tabs">
+
+      <button class="pt on" id="pt-day" onclick="setPeriod('day')">📆 รายวัน</button>
+
+      <button class="pt" id="pt-month" onclick="setPeriod('month')">📅 รายเดือน</button>
+
+    </div>
+
+    <div class="date-row">
+
+      <div class="date-nav">
+
+        <button onclick="navDate(-1)">‹</button>
+
+        <span class="date-label" id="dateLabel">—</span>
+
+        <button onclick="navDate(1)">›</button>
+
+      </div>
+
+      <button class="btn-o" style="padding:5px 10px;font-size:11px" onclick="setToday()">วันนี้</button>
+
+    </div>
+
+    <div class="period-note" id="periodNote">📌 ข้อมูลที่กรอกจะบันทึกสำหรับวันนี้</div>
+
+  </div>
+
+
+
+  <div class="card">
+
+    <div class="card-title">🔥 Scope 1 — เชื้อเพลิง <span class="tgo-tag">TGO 1 เม.ย. 2565</span></div>
+
+    <div class="g3">
+
+      <div class="f"><label>LPG คั่วกาแฟ (กก.)</label><input type="number" id="d_lpg" value="0" min="0" step="0.1" oninput="calcDaily()"><div class="ef">TGO: 2.9436 kgCO₂e/กก.</div></div>
+
+      <div class="f"><label>ดีเซล B7 (ลิตร)</label><input type="number" id="d_diesel" value="0" min="0" step="0.1" oninput="calcDaily()"><div class="ef">TGO: 2.5882 kgCO₂e/ลิตร</div></div>
+
+      <div class="f"><label>เบนซิน E10 (ลิตร)</label><input type="number" id="d_petrol" value="0" min="0" step="0.1" oninput="calcDaily()"><div class="ef">TGO: 2.0539 kgCO₂e/ลิตร</div></div>
+
+    </div>
+
+    <div class="g2">
+
+      <div class="f"><label>ก๊าซธรรมชาติ NG (กก.)</label><input type="number" id="d_ng" value="0" min="0" step="0.1" oninput="calcDaily()"><div class="ef">TGO: 2.2630 kgCO₂e/กก.</div></div>
+
+      <div class="f"><label>ฟืน/แกลบ (กก.)</label><input type="number" id="d_wood" value="0" min="0" step="0.1" oninput="calcDaily()"><div class="ef">TGO: 0.275 kgCO₂e/กก. (non-CO₂)</div></div>
+
+    </div>
+
+    <div class="card-sub">กระบวนการ Wet Process — น้ำเสีย (IPCC 2006 Vol.5 / TGO)</div>
+
+    <div class="g3">
+
+      <div class="f"><label>กาแฟดิบ Wet รับเข้า (กก.)</label><input type="number" id="d_wet_kg" value="0" min="0" oninput="calcDaily()"></div>
+
+      <div class="f"><label>น้ำที่ใช้สี (ลิตร)</label><input type="number" id="d_wet_water" value="0" min="0" oninput="calcDaily()"><div class="hint">หรือประมาณ กก.×40 ลิตร</div></div>
+
+      <div class="f"><label>ระบบบำบัดน้ำเสีย</label>
+
+        <select id="d_mcf" onchange="calcDaily()">
+
+          <option value="0.1">บ่อพัก (MCF=0.1)</option>
+
+          <option value="0.01">Biogas (MCF=0.01)</option>
+
+          <option value="0.5">ไม่มีระบบ (MCF=0.5)</option>
+
+        </select>
+
+      </div>
+
+    </div>
+
+    <div class="card-sub">กระบวนการ Dry Process — เปลือกแห้ง (IPCC 2006 Vol.4 / TGO)</div>
+
+    <div class="g2">
+
+      <div class="f"><label>กาแฟแห้ง Dry รับเข้า (กก.)</label><input type="number" id="d_dry_kg" value="0" min="0" oninput="calcDaily()"></div>
+
+      <div class="f"><label>สัดส่วนเปลือกแห้ง (กก./กก.)</label><input type="number" id="d_dry_husk" value="0.50" min="0" max="1" step="0.01" oninput="calcDaily()"><div class="ef">EF = 0.18 kgCO₂e/กก.</div></div>
+
+    </div>
+
+  </div>
+
+
+
+  <div class="card">
+
+    <div class="card-title">⚡ Scope 2 — ไฟฟ้า <span class="tgo-tag">Grid EF TGO = 0.4999 kgCO₂e/kWh</span></div>
+
+    <div class="g3">
+
+      <div class="f"><label>มิเตอร์ต้น (kWh)</label><input type="number" id="d_m_start" value="0" min="0" oninput="calcMeter()"></div>
+
+      <div class="f"><label>มิเตอร์ปลาย (kWh)</label><input type="number" id="d_m_end" value="0" min="0" oninput="calcMeter()"></div>
+
+      <div class="f"><label>ไฟฟ้าที่ใช้ (kWh)</label><input type="number" id="d_kwh" value="0" min="0" oninput="calcDaily()" style="background:#f0fdf4;font-weight:600"><div class="hint">คำนวณจากมิเตอร์ หรือกรอกเอง</div></div>
+
+    </div>
+
+    <div class="g2">
+
+      <div class="f"><label>Solar ที่ผลิตได้ (kWh)</label><input type="number" id="d_solar" value="0" min="0" oninput="calcDaily()"></div>
+
+      <div class="f"><label>ไฟฟ้าสุทธิ (kWh)</label><input type="number" id="d_kwh_net" value="0" readonly style="background:#f5f5f3;color:var(--accent);font-weight:600"></div>
+
+    </div>
+
+  </div>
+
+
+
+  <div class="card">
+
+    <div class="card-title">🚛 Scope 3 — ขนส่ง วัสดุ น้ำ ขยะ <span class="tgo-tag">TGO 1 ม.ค. 2566</span></div>
+
+    <div class="g4">
+
+      <div class="f"><label>รถกระบะ inbound (กม.)</label><input type="number" id="d_pk_in" value="0" min="0" oninput="calcDaily()"><div class="ef">0.2311</div></div>
+
+      <div class="f"><label>รถกระบะ outbound (กม.)</label><input type="number" id="d_pk_out" value="0" min="0" oninput="calcDaily()"><div class="ef">0.2311</div></div>
+
+      <div class="f"><label>รถบรรทุก 6 ล้อ (กม.)</label><input type="number" id="d_t6" value="0" min="0" oninput="calcDaily()"><div class="ef">0.5765</div></div>
+
+      <div class="f"><label>รถบรรทุก 10 ล้อ (กม.)</label><input type="number" id="d_t10" value="0" min="0" oninput="calcDaily()"><div class="ef">0.9158</div></div>
+
+    </div>
+
+    <div class="g3">
+
+      <div class="f"><label>น้ำประปา (m³)</label><input type="number" id="d_water" value="0" min="0" step="0.01" oninput="calcDaily()"><div class="ef">0.344</div></div>
+
+      <div class="f"><label>ขยะฝังกลบ (กก.)</label><input type="number" id="d_waste" value="0" min="0" step="0.1" oninput="calcDaily()"><div class="ef">0.5015</div></div>
+
+      <div class="f"><label>กระดาษ A4 (กก.)</label><input type="number" id="d_paper" value="0" min="0" step="0.01" oninput="calcDaily()"><div class="ef">3.15</div></div>
+
+    </div>
+
+  </div>
+
+
+
+  <div class="card">
+
+    <div class="card-title">💡 ผลคำนวณทันที</div>
+
+    <div class="sum-row">
+
+      <div class="sum-box"><div class="sv sv-s1" id="d_rs1">0.000</div><div class="sl">Scope 1</div><div class="ss">kgCO₂e</div></div>
+
+      <div class="sum-box"><div class="sv sv-s2" id="d_rs2">0.000</div><div class="sl">Scope 2</div><div class="ss">kgCO₂e</div></div>
+
+      <div class="sum-box"><div class="sv sv-s3" id="d_rs3">0.000</div><div class="sl">Scope 3</div><div class="ss">kgCO₂e</div></div>
+
+      <div class="sum-box"><div class="sv" id="d_rtotal" style="color:var(--text)">0.000</div><div class="sl">รวม</div><div class="ss">kgCO₂e</div></div>
+
+    </div>
+
+    <div class="f" style="margin-bottom:8px"><label>หมายเหตุ/แหล่งที่มา</label><input type="text" id="d_note" placeholder="เช่น บิลดีเซลเลขที่ 001 / ล็อต Arabica ดอยแม่สลอง"></div>
+
+    <button class="btn-p" onclick="saveEntry()">💾 บันทึกข้อมูลชุดนี้</button>
+
+  </div>
+
+</div>
+
+
+
+<!-- ===== PAGE: IMAGE ===== -->
+
+<div class="page" id="page-image">
+
+  <div class="page-title">📷 อ่านข้อมูลจากภาพด้วย AI</div>
+
+  <div class="page-sub">ถ่ายรูปบิลน้ำมัน มิเตอร์ไฟ ใบชั่งกาแฟ — AI จะดึงตัวเลขและนำเข้าฟอร์มให้</div>
+
+
+
+  <div class="tip">✅ รองรับ: บิลน้ำมัน · ใบเสร็จ LPG · มิเตอร์ไฟฟ้า · มิเตอร์น้ำ · ใบชั่งน้ำหนักกาแฟ · ใบงานขนส่ง · ภาพถ่ายจากมือถือ</div>
+
+
+
+  <div class="card" style="margin-top:12px">
+
+    <div class="card-title">📎 อัปโหลดภาพเอกสาร</div>
+
+    <div class="upload-zone" id="dropZone" ondrop="handleDrop(event)" ondragover="ev(event,true)" ondragleave="ev(event,false)">
+
+      <input type="file" id="imgInput" accept="image/*" onchange="handleFile(event)">
+
+      <div style="font-size:36px;margin-bottom:8px">📄</div>
+
+      <div style="font-size:14px;font-weight:600;margin-bottom:4px">วางภาพที่นี่ หรือคลิกเพื่อเลือกไฟล์</div>
+
+      <div style="font-size:11px;color:var(--muted)">รองรับการถ่ายภาพจากมือถือโดยตรง</div>
+
+      <div style="font-size:10px;color:var(--faint);margin-top:6px">JPG · PNG · HEIC · WebP</div>
+
+    </div>
+
+    <div class="img-preview" id="imgPreview">
+
+      <img id="prevImg" src="" alt="">
+
+      <button class="rm-btn" onclick="clearImg()">✕ ลบ</button>
+
+    </div>
+
+    <div class="load-bar" id="loadBar"><div class="load-fill"></div></div>
+
+    <div class="f" style="margin:10px 0 6px">
+
+      <label>ประเภทเอกสาร</label>
+
+      <select id="docType" required>
+<option value="" selected disabled>— กรุณาเลือกประเภทเอกสาร —</option>
+
+        <option value="fuel">บิลน้ำมัน / ใบเสร็จเชื้อเพลิง</option>
+
+        <option value="electric">มิเตอร์ไฟฟ้า / บิลค่าไฟ</option>
+
+        <option value="water">มิเตอร์น้ำ / บิลค่าน้ำ</option>
+
+        <option value="coffee">ใบชั่งน้ำหนักกาแฟ / ใบรับของ</option>
+
+        <option value="transport">ใบงานขนส่ง / บิลรถ</option>
+
+        <option value="general">เอกสารทั่วไป</option>
+
+      </select>
+<div id="docTypeWarn" style="color:#dc2626;font-size:11px;font-weight:700;margin-top:6px">
+  ⚠️ กรุณาเลือกประเภทเอกสารก่อนใช้ AI
+</div>
+
+    </div>
+
+    <button class="btn-g" id="btnAI" onclick="readAI()" disabled>✨ Gemini Vision อ่านและดึงข้อมูล Carbon</button>
+
+    <div class="ai-box" id="aiResult" style="display:none">
+
+      <div style="font-size:12px;font-weight:600;color:var(--accent)">✅ AI อ่านข้อมูลได้ดังนี้ — ตรวจสอบก่อนนำเข้า</div>
+
+      <div class="ai-fields" id="aiFields"></div>
+
+      <div style="margin-top:8px;font-size:11px;color:var(--accent)" id="aiNote"></div>
+
+      <button class="btn-p" style="margin-top:10px" onclick="importAI()">📥 นำข้อมูลเข้าฟอร์มบันทึก</button>
+
+    </div>
+
+    <div class="err-box" id="aiErr" style="display:none"></div>
+
+  </div>
+
+
+
+  <div class="card">
+    <div class="card-title">✍️ กรอกเองเมื่อ AI อ่านไม่ได้</div>
+    <div class="page-sub" style="margin-bottom:10px">เลือกชนิดข้อมูล ใส่ตัวเลขและหน่วย แล้วนำเข้าฟอร์มได้ทันที โดยไม่ต้องสแกนภาพ</div>
+    <div class="g3">
+      <div class="f"><label>ข้อมูลที่ต้องการกรอก</label><select id="manualEfKey" onchange="updateManualUnit()">
+        <option value="diesel_l">ดีเซล B7</option><option value="petrol_l">เบนซิน E10</option><option value="lpg_kg">LPG</option><option value="ng_kg">ก๊าซธรรมชาติ NG</option><option value="wood_kg">ฟืน/แกลบ</option>
+        <option value="kwh">ไฟฟ้าที่ใช้</option><option value="solar_kwh">Solar</option><option value="water_m3">น้ำประปา</option><option value="waste_kg">ขยะฝังกลบ</option>
+        <option value="pickup_in_km">รถกระบะ inbound</option><option value="pickup_out_km">รถกระบะ outbound</option><option value="truck6_km">รถบรรทุก 6 ล้อ</option><option value="truck10_km">รถบรรทุก 10 ล้อ</option>
+        <option value="coffee_wet_kg">กาแฟดิบ Wet รับเข้า</option><option value="coffee_dry_kg">กาแฟแห้ง Dry รับเข้า</option>
+      </select></div>
+      <div class="f"><label>จำนวน</label><input type="number" id="manualValue" min="0" step="0.01" placeholder="0"><div class="hint" id="manualUnit">ลิตร</div></div>
+      <div class="f"><label>หมายเหตุ</label><input type="text" id="manualNote" placeholder="เช่น บิลเลขที่ 001"></div>
+    </div>
+    <button class="btn-o" style="width:100%" onclick="importManual()">📥 นำข้อมูลที่กรอกเข้าฟอร์ม</button>
+  </div>
+
+  <div class="card">
+
+    <div class="card-title">💡 เคล็ดลับถ่ายภาพ</div>
+
+    <div class="g2" style="font-size:11px;color:var(--muted);line-height:1.8;margin-bottom:0">
+
+      <div>✅ ถ่ายตรง ไม่เอียง<br>✅ แสงสว่างเพียงพอ<br>✅ ตัวเลขคมชัด<br>✅ ครอบคลุมทั้งใบ</div>
+
+      <div>❌ หลีกเลี่ยงแสงสะท้อน<br>❌ ไม่ตัดขอบข้อมูล<br>❌ ไม่ถ่ายในที่มืด<br>❌ ไม่ใช้ภาพเบลอ</div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<!-- ===== PAGE: LOG ===== -->
+
+<div class="page" id="page-log">
+
+  <div class="page-title">📋 ประวัติการบันทึก</div>
+
+  <div class="page-sub">รายการ GHG ทั้งหมดที่บันทึกไว้ สามารถกรองและ Export ได้</div>
+
+  <div class="card">
+
+    <div class="g2" style="margin-bottom:12px">
+
+      <div class="f"><label>กรองเดือน</label><input type="month" id="filterMonth" oninput="renderLog()"></div>
+
+      <div class="f"><label>ประเภท</label><select id="filterPeriod" onchange="renderLog()"><option value="all">ทั้งหมด</option><option value="day">รายวัน</option><option value="month">รายเดือน</option></select></div>
+
+    </div>
+
+    <div style="overflow-x:auto"><table>
+
+      <thead><tr><th>วันที่/เดือน</th><th>ช่วง</th><th>Scope1</th><th>Scope2</th><th>Scope3</th><th>รวม (kgCO₂e)</th><th>หมายเหตุ</th><th></th></tr></thead>
+
+      <tbody id="logBody"></tbody>
+
+    </table></div>
+
+  </div>
+
+  <div class="card">
+
+    <div class="card-title">📈 สรุปรวม</div>
+
+    <div class="sum-row">
+
+      <div class="sum-box"><div class="sv sv-s1" id="sum_s1">0.000</div><div class="sl">Scope 1</div><div class="ss">kgCO₂e</div></div>
+
+      <div class="sum-box"><div class="sv sv-s2" id="sum_s2">0.000</div><div class="sl">Scope 2</div><div class="ss">kgCO₂e</div></div>
+
+      <div class="sum-box"><div class="sv sv-s3" id="sum_s3">0.000</div><div class="sl">Scope 3</div><div class="ss">kgCO₂e</div></div>
+
+      <div class="sum-box"><div class="sv" id="sum_total" style="color:var(--text)">0.000</div><div class="sl">รวมทั้งหมด</div><div class="ss">kgCO₂e</div></div>
+
+    </div>
+
+    <div class="g2">
+
+      <button class="btn-o" onclick="exportCSV()">⬇️ Export CSV</button>
+
+      <button class="btn-o" onclick="clearAll()" style="color:var(--danger);border-color:#fca5a5">🗑️ ล้างข้อมูลทั้งหมด</button>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<!-- ===== PAGE: INFO ===== -->
+
+<div class="page" id="page-info">
+
+  <div class="page-title">🏢 ข้อมูลโรงงานแปรรูป</div>
+
+  <div class="page-sub">สำหรับการประเมินประจำปี (Annual Assessment)</div>
+
+  <div class="card">
+
+    <div class="g2">
+
+      <div class="f"><label>ชื่อโรงงาน/กลุ่มวิสาหกิจ</label><input type="text" id="facName" placeholder="เช่น ศูนย์แปรรูปกาแฟดอยสูง" onchange="saveAnnualState()"></div>
+
+      <div class="f"><label>จังหวัด</label><input type="text" id="facProv" placeholder="เช่น เชียงราย" onchange="saveAnnualState()"></div>
+
+    </div>
+
+    <div class="g2">
+
+      <div class="f"><label>ปีที่ประเมิน (พ.ศ.)</label><input type="number" id="facYear" value="2567" onchange="saveAnnualState()"></div>
+
+      <div class="f"><label>กำลังการผลิต (กก./วัน)</label><input type="number" id="facCap" placeholder="เช่น 500" onchange="saveAnnualState()"></div>
+
+    </div>
+
+    <hr class="div">
+
+    <div class="card-sub">เครื่องจักรและระบบ</div>
+
+    <div class="g3">
+
+      <div class="f"><label>เครื่องสีกาแฟ</label><select id="hasHuller" onchange="saveAnnualState()"><option value="1">มี</option><option value="0">ไม่มี</option></select></div>
+
+      <div class="f"><label>เครื่องคั่วกาแฟ</label><select id="hasRoaster" onchange="saveAnnualState()"><option value="1">มี</option><option value="0">ไม่มี</option></select></div>
+
+      <div class="f"><label>เครื่องบด/แพ็ค</label><select id="hasGrinder" onchange="saveAnnualState()"><option value="1">มี</option><option value="0">ไม่มี</option></select></div>
+
+    </div>
+
+    <div class="g2">
+
+      <div class="f"><label>ระบบบำบัดน้ำเสีย</label>
+
+        <select id="wasteSys" onchange="saveAnnualState()">
+
+          <option value="0.1">บ่อพัก (MCF=0.1)</option>
+
+          <option value="0.01">Biogas (MCF=0.01)</option>
+
+          <option value="0.5">ไม่มีระบบ (MCF=0.5)</option>
+
+        </select>
+
+        <div class="hint">MCF = Methane Correction Factor (IPCC 2006 Vol.5 / TGO)</div>
+
+      </div>
+
+      <div class="f"><label>แหล่งพลังงานหลัก</label><select id="energySrc" onchange="saveAnnualState()"><option value="grid">ไฟฟ้า MEA/PEA</option><option value="solar">Solar + Grid</option><option value="diesel">ดีเซลเจนเนอเรเตอร์</option></select></div>
+
+    </div>
+
+    <button class="btn-o" style="margin-top:10px;color:var(--danger);border-color:#fca5a5" onclick="clearAnnualState()">🗑️ ล้างข้อมูลโรงงาน/พลังงาน/ขนส่งทั้งหมด</button>
+
+  </div>
+
+  <button class="btn-p" onclick="goPage('lots')">ถัดไป: ล็อตรับแปรรูป →</button>
+
+</div>
+
+
+
+<!-- ===== PAGE: LOTS ===== -->
+
+<div class="page" id="page-lots">
+
+  <div class="page-title">📦 ล็อตกาแฟที่รับเข้าแปรรูป (รายปี)</div>
+
+  <div class="page-sub">แยก Wet / Dry process — EF กระบวนการต่างกัน</div>
+
+  <div class="card">
+
+    <div class="mode-toggle">
+
+      <button class="mtb sel" id="btnWet" onclick="setLotType('wet')">💧 กาแฟดิบ (Wet)</button>
+
+      <button class="mtb" id="btnDry" onclick="setLotType('dry')">☀️ กาแฟแห้ง (Natural/Dry)</button>
+
+    </div>
+
+    <div id="wetForm">
+
+      <div class="warn-box">⚠️ Wet: น้ำเสียมี BOD สูง คำนวณ CH₄ จาก IPCC 2006 Vol.5 / TGO | MCF ตามระบบบำบัดที่เลือก</div>
+
+      <div class="g3" style="margin-top:10px">
+
+        <div class="f"><label>ชื่อล็อต</label><input type="text" id="wLot" placeholder="เช่น ดอยแม่สลอง ล็อต1"></div>
+
+        <div class="f"><label>ปริมาณ green bean (กก.)</label><input type="number" id="wKg" placeholder="2000" min="0"></div>
+
+        <div class="f"><label>สายพันธุ์</label><select id="wVariety"><option>Arabica</option><option>Robusta</option></select></div>
+
+      </div>
+
+      <div class="g3">
+
+        <div class="f"><label>น้ำใช้สี (ลิตร/กก.)</label><input type="number" id="wWater" value="40" min="0"><div class="hint">ค่าเฉลี่ย 30–50 ล./กก.</div></div>
+
+        <div class="f"><label>เปลือกสด (กก./กก.)</label><input type="number" id="wPulp" value="0.65" step="0.01"><div class="ef">EF = 0.18 kgCO₂e/กก. (IPCC Vol.4/TGO)</div></div>
+
+        <div class="f"><label>Yield สาร (%)</label><input type="number" id="wYield" value="20" min="0" max="100"></div>
+
+      </div>
+
+      <div class="g2">
+
+        <div class="f"><label>ชั่วโมงเครื่องจักรที่ใช้ (ชม.)</label><input type="number" id="wHours" value="0" min="0" step="0.1"><div class="hint">ใช้สำหรับปันส่วนคาร์บอนแบบ machine-hour-based</div></div>
+
+        <div class="f"><label>ราคาขายเฉลี่ย (บาท/กก.สาร)</label><input type="number" id="wPrice" value="0" min="0" step="0.1"><div class="hint">ใช้สำหรับปันส่วนคาร์บอนแบบ economic-value-based</div></div>
+
+      </div>
+
+      <button class="btn-o" style="margin-top:2px" onclick="addLot('wet')">+ เพิ่มล็อตกาแฟดิบ</button>
+
+    </div>
+
+    <div id="dryForm" style="display:none">
+
+      <div class="tip">✅ Dry: ไม่มีน้ำเสีย GHG ต่ำกว่า Wet มาก</div>
+
+      <div class="g3" style="margin-top:10px">
+
+        <div class="f"><label>ชื่อล็อต</label><input type="text" id="dLot" placeholder="เช่น ดอยอินทนนท์ Natural"></div>
+
+        <div class="f"><label>ปริมาณ dry cherry (กก.)</label><input type="number" id="dKg" placeholder="3000" min="0"></div>
+
+        <div class="f"><label>สายพันธุ์</label><select id="dVariety"><option>Arabica</option><option>Robusta</option></select></div>
+
+      </div>
+
+      <div class="g3">
+
+        <div class="f"><label>เปลือกแห้ง (กก./กก.)</label><input type="number" id="dHusk" value="0.50" step="0.01"><div class="ef">EF = 0.18 kgCO₂e/กก. (IPCC Vol.4/TGO)</div></div>
+
+        <div class="f"><label>Yield สาร (%)</label><input type="number" id="dYield" value="18" min="0" max="100"></div>
+
+        <div class="f"><label>ใช้เครื่องอบ?</label><select id="dDryer"><option value="0">ไม่ใช้ (ตากแดด)</option><option value="1">ใช้เครื่องอบ</option></select></div>
+
+      </div>
+
+      <div class="g2">
+
+        <div class="f"><label>ชั่วโมงเครื่องจักรที่ใช้ (ชม.)</label><input type="number" id="dHours" value="0" min="0" step="0.1"><div class="hint">ใช้สำหรับปันส่วนคาร์บอนแบบ machine-hour-based</div></div>
+
+        <div class="f"><label>ราคาขายเฉลี่ย (บาท/กก.สาร)</label><input type="number" id="dPrice" value="0" min="0" step="0.1"><div class="hint">ใช้สำหรับปันส่วนคาร์บอนแบบ economic-value-based</div></div>
+
+      </div>
+
+      <button class="btn-o" style="margin-top:2px" onclick="addLot('dry')">+ เพิ่มล็อตกาแฟแห้ง</button>
+
+    </div>
+
+    <hr class="div">
+
+    <div id="lotList"><p style="font-size:12px;color:var(--faint);text-align:center;padding:10px 0">ยังไม่มีล็อต</p></div>
+
+    <div class="sum-row" style="margin-top:8px">
+
+      <div class="sum-box"><div class="sv" id="t_wet">0</div><div class="sl">กาแฟดิบรับ</div><div class="ss">กก./ปี</div></div>
+
+      <div class="sum-box"><div class="sv" id="t_dry">0</div><div class="sl">กาแฟแห้งรับ</div><div class="ss">กก./ปี</div></div>
+
+      <div class="sum-box"><div class="sv" id="t_out">0</div><div class="sl">กาแฟสารรวม</div><div class="ss">กก./ปี</div></div>
+
+    </div>
+
+    <button class="btn-o" style="margin-top:8px;color:var(--danger);border-color:#fca5a5" onclick="clearLots()">🗑️ ล้างข้อมูลล็อตทั้งหมด</button>
+
+  </div>
+
+
+
+  <div class="card">
+
+    <div class="card-title">🔀 แบ่งผลิตภัณฑ์ย่อยภายในล็อต (ถ้ามี)</div>
+
+    <div class="hint">ถ้าล็อตเดียวถูกแบ่งขายเป็นหลายผลิตภัณฑ์ (เช่น คั่วอ่อน/คั่วกลาง/คั่วเข้ม จากล็อตเดียวกัน) เพิ่มผลิตภัณฑ์ย่อยที่นี่เพื่อให้การปันส่วนคาร์บอนละเอียดถึงระดับผลิตภัณฑ์ หากไม่เพิ่ม ระบบจะปันส่วนที่ระดับทั้งล็อตตามปกติ</div>
+
+    <div class="g4" style="margin-top:10px">
+
+      <div class="f"><label>เลือกล็อต</label><select id="spLotSel"></select></div>
+
+      <div class="f"><label>ชื่อผลิตภัณฑ์ย่อย</label><input type="text" id="spName" placeholder="เช่น คั่วอ่อน"></div>
+
+      <div class="f"><label>ปริมาณ (กก.)</label><input type="number" id="spKg" min="0" step="0.1"></div>
+
+      <div class="f"><label>ชั่วโมงเครื่องจักร</label><input type="number" id="spHours" min="0" step="0.1"></div>
+
+    </div>
+
+    <div class="g2">
+
+      <div class="f"><label>ราคาขาย (บาท/กก.)</label><input type="number" id="spPrice" min="0" step="0.1"></div>
+
+      <div class="f" style="justify-content:flex-end"><button class="btn-o" onclick="addSubProduct()">+ เพิ่มผลิตภัณฑ์ย่อย</button></div>
+
+    </div>
+
+    <hr class="div">
+
+    <div id="subProductList"><p style="font-size:12px;color:var(--faint);text-align:center;padding:6px 0">ยังไม่มีการแบ่งผลิตภัณฑ์ย่อย</p></div>
+
+  </div>
+
+  <button class="btn-p" onclick="goPage('energy')">ถัดไป: พลังงานรายปี →</button>
+
+</div>
+
+
+
+<!-- ===== PAGE: ENERGY (ANNUAL) ===== -->
+
+<div class="page" id="page-energy">
+
+  <div class="page-title">⚡ พลังงาน — รายปี (Annual)</div>
+
+  <div class="page-sub">กรอกปริมาณรวมทั้งปี หรือใช้ผลรวมจากบันทึกรายวัน/เดือน</div>
+
+  <div class="card">
+
+    <div class="card-title">⚡ Scope 2 — ไฟฟ้า <span class="tgo-tag">Grid EF TGO = 0.4999 kgCO₂e/kWh</span></div>
+
+    <div class="card-sub">Wet Process</div>
+
+    <div class="g3">
+
+      <div class="f"><label>เครื่องสีกาแฟ (kWh/ปี)</label><input type="number" id="eHuller" value="0" oninput="calcAnn()"></div>
+
+      <div class="f"><label>ปั๊มน้ำ/ล้าง (kWh/ปี)</label><input type="number" id="ePump" value="0" oninput="calcAnn()"></div>
+
+      <div class="f"><label>เครื่องล้างมิวซิเลจ (kWh/ปี)</label><input type="number" id="eMucil" value="0" oninput="calcAnn()"></div>
+
+    </div>
+
+    <div class="card-sub">Dry Process</div>
+
+    <div class="g3">
+
+      <div class="f"><label>เครื่องสีแห้ง (kWh/ปี)</label><input type="number" id="eDryHull" value="0" oninput="calcAnn()"></div>
+
+      <div class="f"><label>เครื่องอบ (kWh/ปี)</label><input type="number" id="eDryer" value="0" oninput="calcAnn()"></div>
+
+      <div class="f"><label>เครื่องคัดเกรด (kWh/ปี)</label><input type="number" id="eGrader" value="0" oninput="calcAnn()"></div>
+
+    </div>
+
+    <div class="card-sub">กระบวนการร่วม</div>
+
+    <div class="g3">
+
+      <div class="f"><label>เครื่องคั่ว (kWh/ปี)</label><input type="number" id="eRoaster" value="0" oninput="calcAnn()"></div>
+
+      <div class="f"><label>เครื่องบด/แพ็ค (kWh/ปี)</label><input type="number" id="ePack" value="0" oninput="calcAnn()"></div>
+
+      <div class="f"><label>ทำความเย็น (kWh/ปี)</label><input type="number" id="eCool" value="0" oninput="calcAnn()"></div>
+
+    </div>
+
+    <div class="g2">
+
+      <div class="f"><label>สำนักงาน/แสงสว่าง (kWh/ปี)</label><input type="number" id="eOffice" value="0" oninput="calcAnn()"></div>
+
+      <div class="f"><label>Solar ที่ผลิตได้ (kWh/ปี)</label><input type="number" id="eSolar" value="0" oninput="calcAnn()"><div class="hint">หักออกจาก Scope 2</div></div>
+
+    </div>
+
+  </div>
+
+  <div class="card">
+
+    <div class="card-title">🔥 Scope 1 — เชื้อเพลิงรายปี <span class="tgo-tag">TGO 1 เม.ย. 2565</span></div>
+
+    <div class="g3">
+
+      <div class="f"><label>LPG (กก./ปี)</label><input type="number" id="fLPG" value="0" oninput="calcAnn()"><div class="ef">TGO: 2.9436</div></div>
+
+      <div class="f"><label>ดีเซล B7 (ลิตร/ปี)</label><input type="number" id="fDiesel" value="0" oninput="calcAnn()"><div class="ef">TGO: 2.5882</div></div>
+
+      <div class="f"><label>เบนซิน E10 (ลิตร/ปี)</label><input type="number" id="fPetrol" value="0" oninput="calcAnn()"><div class="ef">TGO: 2.0539</div></div>
+
+    </div>
+
+    <div class="g2">
+
+      <div class="f"><label>ก๊าซธรรมชาติ NG (กก./ปี)</label><input type="number" id="fNG" value="0" oninput="calcAnn()"><div class="ef">TGO: 2.2630</div></div>
+
+      <div class="f"><label>ฟืน/แกลบ (กก./ปี)</label><input type="number" id="fWood" value="0" oninput="calcAnn()"><div class="ef">TGO: 0.275 (non-CO₂)</div></div>
+
+    </div>
+
+    <div class="card-sub">สารทำความเย็น — GWP AR5 (TGO ปี 2565)</div>
+
+    <div class="g3">
+
+      <div class="f"><label>R-32 (กก./ปี)</label><input type="number" id="rR32" value="0" oninput="calcAnn()"><div class="ef">GWP = 677</div></div>
+
+      <div class="f"><label>R-410A (กก./ปี)</label><input type="number" id="rR410" value="0" oninput="calcAnn()"><div class="ef">GWP = 2,088</div></div>
+
+      <div class="f"><label>R-22 (กก./ปี)</label><input type="number" id="rR22" value="0" oninput="calcAnn()"><div class="ef">GWP = 1,810</div></div>
+
+    </div>
+
+  </div>
+
+  <div class="sum-box" style="margin-bottom:10px"><div class="sv sv-s2" id="ann_s12">0.000</div><div class="sl">Scope 1+2 รวม</div><div class="ss">tCO₂e/ปี</div></div>
+
+  <button class="btn-p" onclick="goPage('logistics')">ถัดไป: ขนส่งและวัสดุ →</button>
+
+</div>
+
+
+
+<!-- ===== PAGE: LOGISTICS (ANNUAL) ===== -->
+
+<div class="page" id="page-logistics">
+
+  <div class="page-title">🚛 ขนส่ง / วัสดุ — รายปี</div>
+
+  <div class="page-sub">Scope 3 — EF TGO บังคับใช้ 1 ม.ค. 2566</div>
+
+  <div class="card">
+
+    <div class="card-title">🚛 Scope 3 — การขนส่ง</div>
+
+    <div class="card-sub">รับกาแฟเข้า (Inbound)</div>
+
+    <div class="g3">
+
+      <div class="f"><label>รถกระบะ inbound (กม./ปี)</label><input type="number" id="t1Wet" value="0" oninput="calcAnn()"><div class="ef">TGO: 0.2311</div></div>
+
+      <div class="f"><label>รถกระบะ dry inbound (กม./ปี)</label><input type="number" id="t1Dry" value="0" oninput="calcAnn()"><div class="ef">TGO: 0.2311</div></div>
+
+      <div class="f"><label>รถบรรทุก 6 ล้อ (กม./ปี)</label><input type="number" id="t1Med" value="0" oninput="calcAnn()"><div class="ef">TGO: 0.5765</div></div>
+
+    </div>
+
+    <div class="card-sub">ส่งกาแฟออก (Outbound)</div>
+
+    <div class="g3">
+
+      <div class="f"><label>รถกระบะส่งกาแฟสาร (กม./ปี)</label><input type="number" id="t2Bean" value="0" oninput="calcAnn()"><div class="ef">TGO: 0.2311</div></div>
+
+      <div class="f"><label>รถกระบะส่งกาแฟคั่ว (กม./ปี)</label><input type="number" id="t2Roast" value="0" oninput="calcAnn()"><div class="ef">TGO: 0.2311</div></div>
+
+      <div class="f"><label>รถบรรทุก 10 ล้อ+ (กม./ปี)</label><input type="number" id="t2Heavy" value="0" oninput="calcAnn()"><div class="ef">TGO: 0.9158</div></div>
+
+    </div>
+
+    <div class="card-sub">การเดินทางพนักงาน</div>
+
+    <div class="g2">
+
+      <div class="f"><label>รถยนต์นั่ง เบนซิน (กม./ปี รวม)</label><input type="number" id="tCar" value="0" oninput="calcAnn()"><div class="ef">TGO: 0.1705</div></div>
+
+      <div class="f"><label>รถจักรยานยนต์ (กม./ปี รวม)</label><input type="number" id="tMoto" value="0" oninput="calcAnn()"><div class="ef">TGO: 0.0878</div></div>
+
+    </div>
+
+  </div>
+
+  <div class="card">
+
+    <div class="card-title">📦 Scope 3 — วัสดุ น้ำ ขยะ</div>
+
+    <div class="g3">
+
+      <div class="f"><label>กระดาษ A4 (กก./ปี)</label><input type="number" id="pPaper" value="0" oninput="calcAnn()"><div class="ef">TGO: 3.15</div></div>
+
+      <div class="f"><label>น้ำประปา (m³/ปี)</label><input type="number" id="pWater" value="0" oninput="calcAnn()"><div class="ef">TGO: 0.344</div></div>
+
+      <div class="f"><label>ขยะฝังกลบ (กก./ปี)</label><input type="number" id="pWaste" value="0" oninput="calcAnn()"><div class="ef">TGO: 0.5015</div></div>
+
+    </div>
+
+  </div>
+
+  <div class="sum-box" style="margin-bottom:10px"><div class="sv sv-s3" id="ann_s3">0.000</div><div class="sl">Scope 3 รวม</div><div class="ss">tCO₂e/ปี</div></div>
+
+  <button class="btn-p" onclick="doAnnCalc()">คำนวณและดูผลประเมินประจำปี →</button>
+
+</div>
+
+
+
+<!-- ===== PAGE: RESULT (ANNUAL) ===== -->
+
+<div class="page" id="page-result">
+
+  <div class="page-title">📈 ผลประเมิน GHG ประจำปี</div>
+
+  <div class="page-sub">อ้างอิงค่า EF จาก TGO (อบก.) ทั้งหมด | ISO 14064 / CFO / T-VER</div>
+
+  <div class="card">
+
+    <div style="margin-bottom:12px">
+
+      <div style="font-size:11px;color:var(--muted);margin-bottom:3px">การปล่อย GHG รวม</div>
+
+      <span class="tot-num" id="rTotal">0</span>
+
+      <span style="font-size:12px;color:var(--muted);margin-left:5px">tCO₂e/ปี</span>
+
+      <span id="rRating" style="display:inline-block;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:600;margin-left:6px">—</span>
+
+    </div>
+
+    <div class="sum-row">
+
+      <div class="sum-box"><div class="sv sv-s1" id="rS1">0</div><div class="sl">Scope 1</div><div class="ss">tCO₂e/ปี</div></div>
+
+      <div class="sum-box"><div class="sv sv-s2" id="rS2">0</div><div class="sl">Scope 2</div><div class="ss">tCO₂e/ปี</div></div>
+
+      <div class="sum-box"><div class="sv sv-s3" id="rS3">0</div><div class="sl">Scope 3</div><div class="ss">tCO₂e/ปี</div></div>
+
+      <div class="sum-box"><div class="sv" id="rPerKg" style="color:var(--text)">—</div><div class="sl">ต่อผลผลิต</div><div class="ss">kgCO₂e/กก.สาร</div></div>
+
+    </div>
+
+    <hr class="div">
+
+    <div class="card-sub">สัดส่วนตาม Scope</div>
+
+    <div id="annBars" style="margin-bottom:10px"></div>
+
+    <hr class="div">
+
+    <div class="card-sub">เปรียบเทียบ Wet vs Dry process</div>
+
+    <div class="sum-row">
+
+      <div class="sum-box"><div class="sv" id="rWetEm" style="color:var(--warn)">—</div><div class="sl">Wet emission</div><div class="ss">kgCO₂e/กก.สาร</div></div>
+
+      <div class="sum-box"><div class="sv" id="rDryEm" style="color:var(--accent)">—</div><div class="sl">Dry emission</div><div class="ss">kgCO₂e/กก.สาร</div></div>
+
+      <div class="sum-box"><div class="sv" id="rWetOut">0</div><div class="sl">ผลผลิต Wet</div><div class="ss">กก.สาร/ปี</div></div>
+
+      <div class="sum-box"><div class="sv" id="rDryOut">0</div><div class="sl">ผลผลิต Dry</div><div class="ss">กก.สาร/ปี</div></div>
+
+    </div>
+
+    <hr class="div">
+
+    <div class="card-sub">รายละเอียดตามแหล่งปล่อย (EF TGO ทั้งหมด)</div>
+
+    <div style="overflow-x:auto"><table>
+
+      <thead><tr><th style="width:44%">แหล่งปล่อย</th><th>Scope</th><th style="text-align:right">tCO₂e/ปี</th><th style="text-align:right">%</th></tr></thead>
+
+      <tbody id="annDetail"></tbody>
+
+    </table></div>
+
+  </div>
+
+  <div class="card">
+
+    <div class="card-title">💡 ข้อเสนอแนะ</div>
+
+    <div id="annRecs"></div>
+
+  </div>
+
+  <div class="g2">
+
+    <button class="btn-o" onclick="goPage('info')">← แก้ไขข้อมูล</button>
+
+    <button class="btn-p" onclick="window.print()" style="margin-top:0">🖨️ พิมพ์/บันทึก PDF</button>
+
+  </div>
+
+</div>
+
+
+
+<!-- ===== PAGE: ALLOCATION (CFP) ===== -->
+
+<div class="page" id="page-allocation">
+
+  <div class="page-title">⚖️ ปันส่วนคาร์บอนสู่ผลิตภัณฑ์ (CFO → CFP)</div>
+
+  <div class="page-sub">แปลงคาร์บอนฟุตพริ้นท์ระดับองค์กร (CFO: Scope 1+2) เป็นค่าประมาณต่อหน่วยผลิตภัณฑ์ (CFP) ตามเกณฑ์การปันส่วนที่เลือก</div>
+
+
+
+  <div class="card">
+
+    <div class="card-title">🧮 CFO ที่จะนำมาปันส่วน</div>
+
+    <div class="sum-row">
+
+      <div class="sum-box"><div class="sv" id="alloc_cfo" style="color:var(--text)">0.000</div><div class="sl">CFO รวม (Scope 1+2)</div><div class="ss">tCO₂e/ปี</div></div>
+
+      <div class="sum-box"><div class="sv" id="alloc_lots" style="color:var(--blue)">0</div><div class="sl">จำนวนหน่วยปันส่วน</div><div class="ss">ล็อต/ผลิตภัณฑ์ย่อย</div></div>
+
+    </div>
+
+    <div class="hint">ค่า CFO ดึงจากหน้า "พลังงาน (ปีรวม)" และ "ล็อตรับแปรรูป" โดยอัตโนมัติ — กด "คำนวณปันส่วนคาร์บอน" ด้านล่างเพื่ออัปเดตค่าล่าสุดเสมอ</div>
+
+  </div>
+
+
+
+  <div class="card">
+
+    <div class="card-title">📐 เลือกเกณฑ์การปันส่วน (Allocation Basis)</div>
+
+    <div class="mode-toggle">
+
+      <button class="mtb sel" id="basisMass" onclick="setBasis('mass_based')">⚖️ ปริมาณผลผลิต</button>
+
+      <button class="mtb" id="basisHour" onclick="setBasis('machine_hour_based')">⏱️ ชั่วโมงเครื่องจักร</button>
+
+      <button class="mtb" id="basisValue" onclick="setBasis('economic_value_based')">💰 มูลค่าทางเศรษฐกิจ</button>
+
+    </div>
+
+    <div class="hint" id="basisDesc">สัดส่วน = ปริมาณผลผลิตของล็อต (กก.สาร) ÷ ปริมาณผลผลิตรวมทุกล็อต</div>
+
+    <button class="btn-g" onclick="calcAllocation()">🧮 คำนวณปันส่วนคาร์บอน</button>
+
+    <div class="err-box" id="allocErr" style="display:none"></div>
+
+  </div>
+
+
+
+  <div class="card" id="allocResultCard" style="display:none">
+
+    <div class="card-title">📊 ผลการปันส่วน CFP ต่อผลิตภัณฑ์ (ต่อล็อต)</div>
+
+    <div style="overflow-x:auto"><table>
+
+      <thead><tr><th>ล็อต / ผลิตภัณฑ์ย่อย</th><th>ประเภท</th><th style="text-align:right">ผลผลิต (กก.)</th><th style="text-align:right">สัดส่วน</th><th style="text-align:right">คาร์บอนที่ปันส่วน (kgCO₂e)</th><th style="text-align:right">CFP ต่อหน่วย (kgCO₂e/กก.)</th></tr></thead>
+
+      <tbody id="allocBody"></tbody>
+
+    </table></div>
+
+    <div class="g2" style="margin-top:8px">
+
+      <button class="btn-o" onclick="exportAllocCSV()">⬇️ Export CSV</button>
+
+      <button class="btn-o" onclick="goPage('lots')">← แก้ไขข้อมูลล็อต</button>
+
+    </div>
+
+    <div class="tip" id="allocMeta" style="margin-top:8px"></div>
+
+  </div>
+
+
+
+  <div class="card">
+
+    <div class="card-title">💡 หลักการปันส่วน (สำหรับอ้างอิงในงานวิจัย)</div>
+
+    <div style="font-size:11px;color:var(--muted);line-height:1.8">
+
+      คาร์บอนที่ปันส่วนให้ล็อต A = CFO รวม × (ค่าของล็อต A ตามเกณฑ์ที่เลือก ÷ ผลรวมค่าตามเกณฑ์นั้นของทุกล็อต)<br>
+
+      CFP ต่อหน่วยของล็อต A = คาร์บอนที่ปันส่วนให้ล็อต A ÷ ปริมาณผลผลิตของล็อต A<br>
+
+      หากตัวหาร (ผลรวมตามเกณฑ์ที่เลือก) เป็นศูนย์ ระบบจะไม่คำนวณและแจ้งเตือนให้กรอกข้อมูลเพิ่มเติมก่อน เพื่อป้องกันการหารด้วยศูนย์
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<!-- ===== PAGE: EF DATABASE ===== -->
+
+<div class="page" id="page-efdb">
+
+  <div class="page-title">🗂️ ฐานข้อมูล Emission Factor (TGO)</div>
+
+  <div class="page-sub">ค่า EF ทั้งหมดที่ใช้ในโปรแกรมนี้ อ้างอิงจาก อบก. (TGO) ประเทศไทย</div>
+
+  <div class="card">
+
+    <div class="f" style="margin-bottom:12px"><input type="text" id="efSearch" placeholder="ค้นหา เช่น ดีเซล, ไฟฟ้า, LPG..." oninput="filterEF()"></div>
+
+    <div style="overflow-x:auto"><table class="ef-table">
+
+      <thead><tr><th style="width:24%">รายการ</th><th style="width:10%">Scope</th><th style="width:14%">EF (TGO)</th><th style="width:14%">หน่วย</th><th style="width:38%">เอกสารอ้างอิง TGO</th></tr></thead>
+
+      <tbody id="efBody"></tbody>
+
+    </table></div>
+
+  </div>
+
+</div>
+
+
+
+</div><!-- /main -->
+
+</div><!-- /layout -->
+
+
+
+<!-- MOBILE BOTTOM NAV -->
+
+<div class="mobile-nav">
+
+  <button class="mnav-btn on" onclick="goPage('dashboard')"><span class="mni">📊</span>Dashboard</button>
+
+  <button class="mnav-btn" onclick="goPage('daily')"><span class="mni">📝</span>บันทึก</button>
+
+  <button class="mnav-btn" onclick="goPage('image')"><span class="mni">📷</span>ภาพ AI</button>
+
+  <button class="mnav-btn" onclick="goPage('log')"><span class="mni">📋</span>ประวัติ</button>
+
+  <button class="mnav-btn" onclick="goPage('result')"><span class="mni">📈</span>ผล</button>
+
+</div>
+
+
+
+<script>
+
+// ===== EF DATABASE =====
+
+var EF_DATA=[
+
+  {name:'น้ำมันดีเซล B7',scope:'1',ef:'2.5882',unit:'kgCO₂e/ลิตร',ref:'EF เชื้อเพลิง TGO บังคับใช้ 1 เม.ย. 2565',cat:'fuel'},
+
+  {name:'น้ำมันดีเซล B20',scope:'1',ef:'2.4009',unit:'kgCO₂e/ลิตร',ref:'EF เชื้อเพลิง TGO บังคับใช้ 1 เม.ย. 2565',cat:'fuel'},
+
+  {name:'น้ำมันเบนซิน E10 (Gasohol)',scope:'1',ef:'2.0539',unit:'kgCO₂e/ลิตร',ref:'EF เชื้อเพลิง TGO บังคับใช้ 1 เม.ย. 2565',cat:'fuel'},
+
+  {name:'น้ำมันเบนซิน E0 (95)',scope:'1',ef:'2.2823',unit:'kgCO₂e/ลิตร',ref:'EF เชื้อเพลิง TGO บังคับใช้ 1 เม.ย. 2565',cat:'fuel'},
+
+  {name:'LPG (หุงต้ม/คั่วกาแฟ)',scope:'1',ef:'2.9436',unit:'kgCO₂e/กก.',ref:'EF เชื้อเพลิง TGO บังคับใช้ 1 เม.ย. 2565',cat:'fuel'},
+
+  {name:'ก๊าซธรรมชาติ NG',scope:'1',ef:'2.2630',unit:'kgCO₂e/กก.',ref:'EF เชื้อเพลิง TGO บังคับใช้ 1 เม.ย. 2565',cat:'fuel'},
+
+  {name:'ฟืน/แกลบ (non-CO₂ GHGs)',scope:'1',ef:'0.275',unit:'kgCO₂e/กก.',ref:'EF เชื้อเพลิง TGO บังคับใช้ 1 เม.ย. 2565',cat:'fuel'},
+
+  {name:'ไฟฟ้า Grid — CFO/CFP',scope:'2',ef:'0.4999',unit:'kgCO₂e/kWh',ref:'ประกาศ อบก. Grid EF 28 ก.ย. 2565',cat:'elec'},
+
+  {name:'ไฟฟ้า Grid — T-VER (Below BAU)',scope:'2',ef:'0.5764',unit:'kgCO₂e/kWh',ref:'ประกาศ อบก. Grid EF 28 ก.ย. 2565',cat:'elec'},
+
+  {name:'R-32 (GWP AR5)',scope:'1',ef:'677',unit:'kgCO₂e/กก.',ref:'IPCC AR5 GWP — TGO ประกาศใช้ปี 2565',cat:'refrig'},
+
+  {name:'R-410A (GWP AR5)',scope:'1',ef:'2,088',unit:'kgCO₂e/กก.',ref:'IPCC AR5 GWP — TGO ประกาศใช้ปี 2565',cat:'refrig'},
+
+  {name:'R-22 (GWP AR5)',scope:'1',ef:'1,810',unit:'kgCO₂e/กก.',ref:'IPCC AR5 GWP — TGO ประกาศใช้ปี 2565',cat:'refrig'},
+
+  {name:'น้ำเสีย Wet — บ่อพัก (MCF=0.1)',scope:'1',ef:'คำนวณ',unit:'kgCO₂e/m³',ref:'IPCC 2006 Vol.5 Ch.6 — อ้างอิงโดย TGO',cat:'process'},
+
+  {name:'น้ำเสีย Wet — Biogas (MCF=0.01)',scope:'1',ef:'คำนวณ',unit:'kgCO₂e/m³',ref:'IPCC 2006 Vol.5 Ch.6 — อ้างอิงโดย TGO',cat:'process'},
+
+  {name:'เปลือกกาแฟสด/แห้ง',scope:'1',ef:'0.18',unit:'kgCO₂e/กก.',ref:'IPCC 2006 Vol.4 Ch.11 — อ้างอิงโดย TGO',cat:'process'},
+
+  {name:'รถยนต์นั่ง — เบนซิน',scope:'3',ef:'0.1705',unit:'kgCO₂e/กม.',ref:'EF กิจกรรม Scope 3 TGO บังคับใช้ 1 ม.ค. 2566',cat:'trans'},
+
+  {name:'รถยนต์นั่ง — ดีเซล',scope:'3',ef:'0.1868',unit:'kgCO₂e/กม.',ref:'EF กิจกรรม Scope 3 TGO บังคับใช้ 1 ม.ค. 2566',cat:'trans'},
+
+  {name:'รถกระบะ (Pick-up truck)',scope:'3',ef:'0.2311',unit:'kgCO₂e/กม.',ref:'EF กิจกรรม Scope 3 TGO บังคับใช้ 1 ม.ค. 2566',cat:'trans'},
+
+  {name:'รถบรรทุก 6 ล้อ (Medium)',scope:'3',ef:'0.5765',unit:'kgCO₂e/กม.',ref:'EF กิจกรรม Scope 3 TGO บังคับใช้ 1 ม.ค. 2566',cat:'trans'},
+
+  {name:'รถบรรทุก 10 ล้อ+ (Heavy)',scope:'3',ef:'0.9158',unit:'kgCO₂e/กม.',ref:'EF กิจกรรม Scope 3 TGO บังคับใช้ 1 ม.ค. 2566',cat:'trans'},
+
+  {name:'รถจักรยานยนต์',scope:'3',ef:'0.0878',unit:'kgCO₂e/กม.',ref:'EF กิจกรรม Scope 3 TGO บังคับใช้ 1 ม.ค. 2566',cat:'trans'},
+
+  {name:'กระดาษ A4 (80 gsm)',scope:'3',ef:'3.15',unit:'kgCO₂e/กก.',ref:'EF กิจกรรม Scope 3 TGO บังคับใช้ 1 ม.ค. 2566',cat:'material'},
+
+  {name:'น้ำประปา (การผลิตและจ่าย)',scope:'3',ef:'0.344',unit:'kgCO₂e/m³',ref:'EF กิจกรรม Scope 3 TGO บังคับใช้ 1 ม.ค. 2566',cat:'material'},
+
+  {name:'ขยะทั่วไป — ฝังกลบ',scope:'3',ef:'0.5015',unit:'kgCO₂e/กก.',ref:'EF กิจกรรม Scope 3 TGO บังคับใช้ 1 ม.ค. 2566',cat:'material'},
+
+  {name:'ขยะรีไซเคิล — กระดาษ',scope:'3',ef:'0.02',unit:'kgCO₂e/กก.',ref:'EF กิจกรรม Scope 3 TGO บังคับใช้ 1 ม.ค. 2566',cat:'material'},
+
+];
+
+
+
+function filterEF(){
+
+  var q=(document.getElementById('efSearch').value||'').toLowerCase();
+
+  renderEF(q);
+
+}
+
+function renderEF(q){
+
+  q=q||'';
+
+  var catCls={fuel:'ef-row-fuel',elec:'ef-row-elec',trans:'ef-row-trans',process:'ef-row-proc',refrig:'ef-row-proc',material:'ef-row-trans'};
+
+  var scopeCls={1:'sb1',2:'sb2',3:'sb3'};
+
+  var html=EF_DATA.filter(d=>!q||d.name.toLowerCase().includes(q)||d.unit.toLowerCase().includes(q)||d.ref.toLowerCase().includes(q)).map(d=>
+
+    `<tr class="${catCls[d.cat]||''}"><td>${d.name}</td><td><span class="sb ${scopeCls[d.scope]}">Scope ${d.scope}</span></td><td>${d.ef}</td><td style="font-size:10px;color:var(--muted)">${d.unit}</td><td style="font-size:10px;color:var(--muted)">${d.ref}</td></tr>`
+
+  ).join('');
+
+  document.getElementById('efBody').innerHTML=html||'<tr><td colspan="5" style="text-align:center;padding:14px;color:var(--faint)">ไม่พบรายการ</td></tr>';
+
+}
+
+renderEF();
+
+
+
+// ===== NAVIGATION =====
+
+var pages=['dashboard','daily','image','log','info','lots','energy','logistics','result','allocation','efdb'];
+
+function goPage(id){
+
+  pages.forEach(p=>{
+
+    document.getElementById('page-'+p).classList.toggle('on',p===id);
+
+  });
+
+  document.querySelectorAll('.nav-item').forEach(b=>{
+
+    b.classList.toggle('on',b.textContent.trim()===({
+
+      dashboard:'Dashboard',daily:'บันทึกรายวัน/เดือน',image:'อ่านจากภาพ (AI)',
+
+      log:'ประวัติ & สรุป',info:'ข้อมูลโรงงาน',lots:'ล็อตรับแปรรูป',
+
+      energy:'พลังงาน (ปีรวม)',logistics:'ขนส่ง / วัสดุ',result:'ผลประเมินประจำปี',
+
+      allocation:'ปันส่วนคาร์บอน (CFP)',efdb:'ฐานข้อมูล EF (TGO)'
+
+    }[id]));
+
+  });
+
+  if(id==='allocation'){document.getElementById('alloc_lots').textContent=getAllocationUnits().length;}
+
+  document.querySelectorAll('.mnav-btn').forEach((b,i)=>{
+
+    var mp=['dashboard','daily','image','log','result'];
+
+    b.classList.toggle('on',mp[i]===id);
+
+  });
+
+  if(id==='log')renderLog();
+
+  if(id==='dashboard')renderDash();
+
+  window.scrollTo(0,0);
+
+}
+
+
+
+// ===== DAILY ENTRY =====
+
+var period='day';
+
+var currentDate=new Date();
+
+updateDateLabel();calcDaily();
+
+
+
+function setPeriod(p){
+
+  period=p;
+
+  ['day','month'].forEach(x=>document.getElementById('pt-'+x).classList.toggle('on',x===p));
+
+  document.getElementById('periodNote').textContent=p==='day'
+
+    ?'📌 บันทึกสำหรับวันนี้ รวมเป็นรายเดือน/ปีอัตโนมัติ'
+
+    :'📌 กรอกรวมทั้งเดือน เหมาะสำหรับบิลค่าไฟ/น้ำมันรายเดือน';
+
+  updateDateLabel();
+
+}
+
+function navDate(d){
+
+  if(period==='day') currentDate.setDate(currentDate.getDate()+d);
+
+  else currentDate.setMonth(currentDate.getMonth()+d);
+
+  updateDateLabel();
+
+}
+
+function setToday(){currentDate=new Date();updateDateLabel();}
+
+function updateDateLabel(){
+
+  var opts=period==='day'?{year:'numeric',month:'long',day:'numeric',weekday:'short'}:{year:'numeric',month:'long'};
+
+  document.getElementById('dateLabel').textContent=currentDate.toLocaleDateString('th-TH',opts);
+
+}
+
+function getDateKey(){
+
+  var y=currentDate.getFullYear(),m=String(currentDate.getMonth()+1).padStart(2,'0'),d=String(currentDate.getDate()).padStart(2,'0');
+
+  return period==='day'?y+'-'+m+'-'+d:y+'-'+m;
+
+}
+
+function gv(id){return parseFloat(document.getElementById(id)?.value)||0;}
+
+
+
+function calcMeter(){
+
+  var s=gv('d_m_start'),e=gv('d_m_end'),u=Math.max(0,e-s);
+
+  if(e>0&&e>s) document.getElementById('d_kwh').value=u.toFixed(1);
+
+  calcDaily();
+
+}
+
+function calcDaily(){
+
+  var kwh=gv('d_kwh'),sol=gv('d_solar'),net=Math.max(0,kwh-sol);
+
+  document.getElementById('d_kwh_net').value=net.toFixed(1);
+
+  var MCF=parseFloat(document.getElementById('d_mcf').value)||0.1;
+
+  var wwEm=gv('d_wet_water')/1000*10*0.21*MCF*28;
+
+  var pulpEm=gv('d_wet_kg')*0.65*0.18;
+
+  var dryEm=gv('d_dry_kg')*gv('d_dry_husk')*0.18;
+
+  var s1=gv('d_lpg')*2.9436+gv('d_diesel')*2.5882+gv('d_petrol')*2.0539+gv('d_ng')*2.2630+gv('d_wood')*0.275+wwEm+pulpEm+dryEm;
+
+  var s2=net*0.4999;
+
+  var s3=(gv('d_pk_in')+gv('d_pk_out'))*0.2311+gv('d_t6')*0.5765+gv('d_t10')*0.9158+gv('d_water')*0.344+gv('d_waste')*0.5015+gv('d_paper')*3.15;
+
+  document.getElementById('d_rs1').textContent=s1.toFixed(3);
+
+  document.getElementById('d_rs2').textContent=s2.toFixed(3);
+
+  document.getElementById('d_rs3').textContent=s3.toFixed(3);
+
+  document.getElementById('d_rtotal').textContent=(s1+s2+s3).toFixed(3);
+
+  window._daily={s1,s2,s3,total:s1+s2+s3};
+
+}
+
+
+
+// ===== LOG / SAVE =====
+
+var logs=JSON.parse(localStorage.getItem('carbonLogs')||'[]');
+
+function saveEntry(){
+
+  if(!window._daily)calcDaily();
+
+  var r=window._daily;
+
+  if(r.total===0){alert('ไม่มีข้อมูล — กรุณากรอกอย่างน้อย 1 รายการ');return;}
+
+  var entry={id:Date.now(),dateKey:getDateKey(),period,s1:r.s1,s2:r.s2,s3:r.s3,total:r.total,note:document.getElementById('d_note').value||'',ts:new Date().toISOString()};
+
+  logs.push(entry);
+
+  localStorage.setItem('carbonLogs',JSON.stringify(logs));
+
+  alert('✅ บันทึกสำเร็จ!\n'+getDateKey()+' | รวม: '+r.total.toFixed(3)+' kgCO₂e');
+
+  ['d_lpg','d_diesel','d_petrol','d_ng','d_wood','d_wet_kg','d_wet_water','d_dry_kg','d_m_start','d_m_end','d_kwh','d_solar','d_kwh_net','d_pk_in','d_pk_out','d_t6','d_t10','d_water','d_waste','d_paper'].forEach(id=>{var el=document.getElementById(id);if(el&&!el.readOnly)el.value='0';});
+
+  document.getElementById('d_dry_husk').value='0.50';
+
+  document.getElementById('d_note').value='';
+
+  calcDaily();renderDash();
+
+}
+
+function renderLog(){
+
+  var mf=document.getElementById('filterMonth')?.value||'';
+
+  var pf=document.getElementById('filterPeriod')?.value||'all';
+
+  var fl=logs.filter(l=>(!mf||l.dateKey.startsWith(mf))&&(pf==='all'||l.period===pf));
+
+  fl.sort((a,b)=>b.dateKey.localeCompare(a.dateKey));
+
+  var html='';
+
+  if(!fl.length)html='<tr><td colspan="8" style="text-align:center;padding:18px;color:var(--faint)">ไม่พบข้อมูล</td></tr>';
+
+  else fl.forEach(l=>{html+=`<tr><td class="mono">${l.dateKey}</td><td><span class="sb ${l.period==='day'?'sb2':'sb3'}">${l.period==='day'?'วัน':'เดือน'}</span></td><td class="mono" style="color:var(--s1)">${l.s1.toFixed(3)}</td><td class="mono" style="color:var(--s2)">${l.s2.toFixed(3)}</td><td class="mono" style="color:var(--s3)">${l.s3.toFixed(3)}</td><td class="mono" style="font-weight:700">${l.total.toFixed(3)}</td><td style="color:var(--muted);max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l.note||'—'}</td><td><button class="del-log" onclick="delLog(${l.id})">×</button></td></tr>`;});
+
+  document.getElementById('logBody').innerHTML=html;
+
+  var ss1=0,ss2=0,ss3=0;fl.forEach(l=>{ss1+=l.s1;ss2+=l.s2;ss3+=l.s3;});
+
+  document.getElementById('sum_s1').textContent=ss1.toFixed(3);
+
+  document.getElementById('sum_s2').textContent=ss2.toFixed(3);
+
+  document.getElementById('sum_s3').textContent=ss3.toFixed(3);
+
+  document.getElementById('sum_total').textContent=(ss1+ss2+ss3).toFixed(3);
+
+}
+
+function delLog(id){if(!confirm('ลบรายการนี้?'))return;logs=logs.filter(l=>l.id!==id);localStorage.setItem('carbonLogs',JSON.stringify(logs));renderLog();renderDash();}
+
+function clearAll(){if(!confirm('ลบข้อมูลทั้งหมด?'))return;logs=[];localStorage.setItem('carbonLogs',JSON.stringify(logs));renderLog();renderDash();}
+
+function exportCSV(){
+
+  if(!logs.length){alert('ไม่มีข้อมูล');return;}
+
+  var rows=['วันที่,ช่วงเวลา,Scope1_kgCO2e,Scope2_kgCO2e,Scope3_kgCO2e,รวม_kgCO2e,หมายเหตุ'];
+
+  logs.sort((a,b)=>a.dateKey.localeCompare(b.dateKey)).forEach(l=>{rows.push([l.dateKey,l.period==='day'?'รายวัน':'รายเดือน',l.s1.toFixed(4),l.s2.toFixed(4),l.s3.toFixed(4),l.total.toFixed(4),'"'+(l.note||'')+'"'].join(','));});
+
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+rows.join('\n')],{type:'text/csv;charset=utf-8'}));a.download='carbon_log_TGO_'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+
+}
+
+
+
+// ===== DASHBOARD =====
+
+function renderDash(){
+
+  var s1=0,s2=0,s3=0;logs.forEach(l=>{s1+=l.s1;s2+=l.s2;s3+=l.s3;});
+
+  var tot=s1+s2+s3;
+
+  document.getElementById('db-total').textContent=tot.toFixed(3);
+
+  document.getElementById('db-s1').textContent=s1.toFixed(3);
+
+  document.getElementById('db-s2').textContent=s2.toFixed(3);
+
+  document.getElementById('db-s3').textContent=s3.toFixed(3);
+
+  document.getElementById('db-entries').textContent=logs.length;
+
+  var ann=window._annRes;
+
+  document.getElementById('db-ann').textContent=ann?ann.total.toFixed(3):'0.000';
+
+  var recent=logs.slice().sort((a,b)=>b.dateKey.localeCompare(a.dateKey)).slice(0,5);
+
+  var html='';
+
+  if(!recent.length)html='<tr><td colspan="6" style="text-align:center;padding:14px;color:var(--faint)">ยังไม่มีข้อมูล — เริ่มบันทึกได้เลย</td></tr>';
+
+  else recent.forEach(l=>{html+=`<tr><td class="mono">${l.dateKey}</td><td class="mono" style="color:var(--s1)">${l.s1.toFixed(2)}</td><td class="mono" style="color:var(--s2)">${l.s2.toFixed(2)}</td><td class="mono" style="color:var(--s3)">${l.s3.toFixed(2)}</td><td class="mono" style="font-weight:700">${l.total.toFixed(2)}</td><td style="color:var(--muted);font-size:10px">${l.note||'—'}</td></tr>`;});
+
+  document.getElementById('db-recent').innerHTML=html;
+
+}
+
+renderDash();
+
+
+
+// ===== IMAGE AI =====
+
+var imgB64=null,_aiData=null;
+
+function ev(e,on){e.preventDefault();document.getElementById('dropZone').classList.toggle('drag',on);}
+
+function handleDrop(e){e.preventDefault();document.getElementById('dropZone').classList.remove('drag');var f=e.dataTransfer.files[0];if(f)processFile(f);}
+
+function handleFile(e){var f=e.target.files[0];if(f)processFile(f);}
+
+function processFile(f){
+
+  if(!f.type.startsWith('image/')){alert('กรุณาอัปโหลดไฟล์รูปภาพ');return;}
+
+  var r=new FileReader();
+
+  r.onload=function(e){
+
+    imgB64=e.target.result;
+
+    document.getElementById('prevImg').src=imgB64;
+
+    document.getElementById('imgPreview').style.display='block';
+
+    updateAIButtonState();
+
+    document.getElementById('aiResult').style.display='none';
+
+    document.getElementById('aiErr').style.display='none';
+
+  };r.readAsDataURL(f);
+
+}
+
+function clearImg(){imgB64=null;document.getElementById('imgPreview').style.display='none';document.getElementById('prevImg').src='';document.getElementById('imgInput').value='';document.getElementById('btnAI').disabled=true;document.getElementById('aiResult').style.display='none';}
+
+var AI_ENDPOINT='/api/read-carbon-document';
+var AI_FIELD_MAP={diesel_l:'d_diesel',petrol_l:'d_petrol',lpg_kg:'d_lpg',ng_kg:'d_ng',wood_kg:'d_wood',kwh:'d_kwh',solar_kwh:'d_solar',water_m3:'d_water',waste_kg:'d_waste',pickup_km:'d_pk_in',pickup_in_km:'d_pk_in',pickup_out_km:'d_pk_out',truck6_km:'d_t6',truck10_km:'d_t10',coffee_wet_kg:'d_wet_kg',coffee_dry_kg:'d_dry_kg'};
+
+async function readAI(){
+  var docTypeEl=document.getElementById('docType');
+  if(!docTypeEl || !docTypeEl.value){
+    alert('⚠️ กรุณาเลือกประเภทเอกสารก่อนให้ AI อ่านและคำนวณ');
+    if(docTypeEl) docTypeEl.focus();
+    return;
+  }
+  if(!imgB64)return;
+  var docType=document.getElementById('docType').value;
+  document.getElementById('btnAI').disabled=true;document.getElementById('btnAI').textContent='⏳ Gemini Vision กำลังอ่านภาพ...';
+  document.getElementById('loadBar').classList.add('show');document.getElementById('aiResult').style.display='none';document.getElementById('aiErr').style.display='none';
+  try{
+    var resp=await fetch(AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:imgB64,docType:docType})});
+    var raw=await resp.text(),data;
+    try{data=JSON.parse(raw);}catch(e){throw new Error('AI Server ส่งข้อมูลกลับมาไม่ถูกต้อง');}
+    if(!resp.ok)throw new Error(data.error||('HTTP '+resp.status));
+    _aiData=data;
+    var fields=Array.isArray(_aiData.fields)?_aiData.fields:[];
+    fields=fields.filter(f=>f&&AI_FIELD_MAP[f.ef_key]&&Number.isFinite(Number(f.value))&&Number(f.value)>=0);
+    _aiData.fields=fields;
+    if(!fields.length)throw new Error('ไม่พบข้อมูล Carbon ที่รองรับในภาพ');
+    document.getElementById('aiFields').innerHTML=fields.map(f=>`<div class="ai-field"><div class="af-label">${escapeHtml(f.key||f.ef_key)}</div><div class="af-val">${Number(f.value).toLocaleString('th-TH')}</div><div class="af-unit">${escapeHtml(f.unit||'')}</div></div>`).join('');
+    document.getElementById('aiNote').textContent=_aiData.notes?'📝 '+_aiData.notes:'';
+    document.getElementById('aiResult').style.display='block';
+  }catch(err){
+    document.getElementById('aiErr').style.display='block';
+    document.getElementById('aiErr').innerHTML='⚠️ Gemini Vision อ่านไม่ได้: '+escapeHtml(err.message)+'<br><b>ใช้ส่วน “กรอกเองเมื่อ AI อ่านไม่ได้” ด้านล่างได้ทันที</b>';
+  }finally{
+    updateAIButtonState();document.getElementById('btnAI').textContent='✨ Gemini Vision อ่านและดึงข้อมูล Carbon';document.getElementById('loadBar').classList.remove('show');
+  }
+}
+
+function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));}
+
+function importAI(){
+  if(!_aiData||!_aiData.fields)return;
+  _aiData.fields.forEach(f=>addToDailyField(f.ef_key,Number(f.value)||0));
+  if(_aiData.date&&/^\d{4}-\d{2}-\d{2}$/.test(_aiData.date)){var d=new Date(_aiData.date+'T12:00:00');if(!isNaN(d))currentDate=d;updateDateLabel();}
+  document.getElementById('d_note').value='นำเข้าจาก Gemini Vision: '+(_aiData.doc_type||'เอกสาร')+(_aiData.notes?' | '+_aiData.notes:'');
+  calcDaily();goPage('daily');alert('✅ นำข้อมูลจาก AI เข้าฟอร์มแล้ว — กรุณาตรวจสอบก่อนบันทึก');
+}
+
+function addToDailyField(key,value){var id=AI_FIELD_MAP[key],el=document.getElementById(id);if(!el)return false;el.value=((parseFloat(el.value)||0)+value).toFixed(2);return true;}
+var MANUAL_UNITS={diesel_l:'ลิตร',petrol_l:'ลิตร',lpg_kg:'กก.',ng_kg:'กก.',wood_kg:'กก.',kwh:'kWh',solar_kwh:'kWh',water_m3:'m³',waste_kg:'กก.',pickup_in_km:'กม.',pickup_out_km:'กม.',truck6_km:'กม.',truck10_km:'กม.',coffee_wet_kg:'กก.',coffee_dry_kg:'กก.'};
+function updateManualUnit(){var k=document.getElementById('manualEfKey').value;document.getElementById('manualUnit').textContent=MANUAL_UNITS[k]||'';}
+function importManual(){
+  var k=document.getElementById('manualEfKey').value,v=parseFloat(document.getElementById('manualValue').value),note=document.getElementById('manualNote').value.trim();
+  if(!Number.isFinite(v)||v<=0){alert('กรุณากรอกจำนวนมากกว่า 0');return;}
+  if(!addToDailyField(k,v)){alert('ไม่พบช่องข้อมูลปลายทาง');return;}
+  document.getElementById('d_note').value=note?'กรอกเอง: '+note:'กรอกเองจากหน้าอ่านภาพ';
+  document.getElementById('manualValue').value='';calcDaily();goPage('daily');alert('✅ นำข้อมูลที่กรอกเองเข้าฟอร์มแล้ว');
+}
+updateManualUnit();
+
+
+function updateAIButtonState(){
+  var btn=document.getElementById('btnAI');
+  var dt=document.getElementById('docType');
+  var warn=document.getElementById('docTypeWarn');
+  var selected=!!(dt && dt.value);
+  if(btn) btn.disabled=!(imgB64 && selected);
+  if(warn) warn.style.display=selected?'none':'block';
+  if(dt){
+    dt.style.borderColor=selected?'':'#dc2626';
+    dt.style.boxShadow=selected?'':'0 0 0 2px rgba(220,38,38,.08)';
+  }
+}
+document.addEventListener('DOMContentLoaded',function(){
+  var dt=document.getElementById('docType');
+  if(dt){
+    dt.value='';
+    dt.addEventListener('change',updateAIButtonState);
+  }
+  updateAIButtonState();
+});
+
+// ===== ANNUAL STATE PERSISTENCE (facility info + energy + logistics) =====
+
+var ANNUAL_FIELD_IDS=[
+
+  'facName','facProv','facYear','facCap','hasHuller','hasRoaster','hasGrinder','wasteSys','energySrc',
+
+  'eHuller','ePump','eMucil','eDryHull','eDryer','eGrader','eRoaster','ePack','eCool','eOffice','eSolar',
+
+  'fLPG','fDiesel','fPetrol','fNG','fWood','rR32','rR410','rR22',
+
+  't1Wet','t1Dry','t1Med','t2Bean','t2Roast','t2Heavy','tCar','tMoto','pPaper','pWater','pWaste'
+
+];
+
+function saveAnnualState(){
+
+  var state={};
+
+  ANNUAL_FIELD_IDS.forEach(id=>{var el=document.getElementById(id);if(el)state[id]=el.value;});
+
+  localStorage.setItem('annualState',JSON.stringify(state));
+
+}
+
+function loadAnnualState(){
+
+  try{
+
+    var state=JSON.parse(localStorage.getItem('annualState')||'{}');
+
+    ANNUAL_FIELD_IDS.forEach(id=>{var el=document.getElementById(id);if(el&&state[id]!==undefined)el.value=state[id];});
+
+  }catch(e){}
+
+}
+
+function clearAnnualState(){
+
+  if(!confirm('ล้างข้อมูลโรงงาน + พลังงาน + ขนส่ง ทั้งหมด? การกระทำนี้ย้อนกลับไม่ได้'))return;
+
+  localStorage.removeItem('annualState');
+
+  ANNUAL_FIELD_IDS.forEach(id=>{var el=document.getElementById(id);if(el&&el.tagName==='INPUT')el.value=(el.type==='number')?'0':'';});
+
+  calcAnn();
+
+}
+
+
+
+// ===== ANNUAL ASSESSMENT =====
+
+var lots=JSON.parse(localStorage.getItem('coffeeLots')||'[]');var lotType='wet';
+
+function saveLots(){localStorage.setItem('coffeeLots',JSON.stringify(lots));}
+
+function setLotType(t){lotType=t;document.getElementById('btnWet').classList.toggle('sel',t==='wet');document.getElementById('btnDry').classList.toggle('sel',t==='dry');document.getElementById('wetForm').style.display=t==='wet'?'block':'none';document.getElementById('dryForm').style.display=t==='dry'?'block':'none';}
+
+renderLots();
+
+loadAnnualState();calcAnn();
+
+function addLot(type){
+
+  var lot={type};
+
+  if(type==='wet'){
+
+    var kg=gv('wKg');if(!kg){alert('กรุณากรอกปริมาณกาแฟ');return;}
+
+    var MCF=parseFloat(document.getElementById('wasteSys').value)||0.1;
+
+    lot.name=document.getElementById('wLot').value||('Wet ล็อต '+(lots.length+1));
+
+    lot.kg=kg;lot.variety=document.getElementById('wVariety').value;lot.water=gv('wWater');lot.pulp=gv('wPulp');lot.yield=gv('wYield');
+
+    lot.output=lot.kg*(lot.yield/100);
+
+    lot.wwEm=lot.kg*lot.water/1000*10*0.21*MCF*28/1000;
+
+    lot.pulpEm=lot.kg*lot.pulp*0.18/1000;lot.procEm=lot.wwEm+lot.pulpEm;
+
+    lot.machineHours=gv('wHours');lot.unitPrice=gv('wPrice');
+
+  }else{
+
+    var kg2=gv('dKg');if(!kg2){alert('กรุณากรอกปริมาณกาแฟ');return;}
+
+    lot.name=document.getElementById('dLot').value||('Dry ล็อต '+(lots.length+1));
+
+    lot.kg=kg2;lot.variety=document.getElementById('dVariety').value;lot.husk=gv('dHusk');lot.yield=gv('dYield');lot.dryer=gv('dDryer');
+
+    lot.output=lot.kg*(lot.yield/100);
+
+    lot.huskEm=lot.kg*lot.husk*0.18/1000;lot.dryerEm=lot.dryer?lot.kg*0.15*0.4999/1000:0;lot.procEm=lot.huskEm+lot.dryerEm;
+
+    lot.machineHours=gv('dHours');lot.unitPrice=gv('dPrice');
+
+  }
+
+  lots.push(lot);saveLots();renderLots();
+
+}
+
+function delLotItem(i){lots.splice(i,1);saveLots();renderLots();}
+
+function clearLots(){if(!confirm('ลบข้อมูลล็อตทั้งหมด? การกระทำนี้ย้อนกลับไม่ได้'))return;lots=[];saveLots();renderLots();}
+
+function renderLots(){
+
+  var wKg=0,dKg=0,wOut=0,dOut=0,html='';
+
+  lots.forEach((l,i)=>{
+
+    var tc=l.type==='wet'?'bg-wet':'bg-dry';var tl=l.type==='wet'?'Wet':'Dry';
+
+    wKg+=l.type==='wet'?l.kg:0;dKg+=l.type==='dry'?l.kg:0;wOut+=l.type==='wet'?l.output:0;dOut+=l.type==='dry'?l.output:0;
+
+    var spSum=(l.subProducts||[]).reduce((a,s)=>a+(s.kg||0),0);
+
+    var spWarn=(l.subProducts&&l.subProducts.length&&Math.abs(spSum-l.output)>0.01)?`<div style="font-size:9px;color:var(--warn);margin-top:3px">⚠️ ผลรวมผลิตภัณฑ์ย่อย (${Math.round(spSum).toLocaleString()} กก.) ไม่เท่ากับผลผลิตล็อต (${Math.round(l.output).toLocaleString()} กก.)</div>`:'';
+
+    var spHtml='';
+
+    (l.subProducts||[]).forEach((s,si)=>{
+
+      spHtml+=`<div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;padding:4px 8px;background:#fff;border:1px solid var(--border);border-radius:6px;margin-top:4px"><span>↳ ${s.name} — ${(s.kg||0).toLocaleString()} กก. | ⏱️ ${s.hours||0} ชม. | 💰 ${s.price||0} บาท/กก.</span><button class="del-btn" onclick="delSubProduct(${i},${si})">×</button></div>`;
+
+    });
+
+    html+=`<div class="lot-card"><div class="lot-hd"><span style="font-size:11px;font-weight:600">${l.name}</span><div style="display:flex;align-items:center;gap:5px"><span class="${tc}">${tl}</span><span style="font-size:10px;color:var(--muted)">${l.kg.toLocaleString()} กก. → ${Math.round(l.output).toLocaleString()} กก.สาร</span><button class="del-btn" onclick="delLotItem(${i})">×</button></div></div><div style="font-size:9.5px;color:var(--faint)">${l.type==='wet'?`น้ำ: ${l.water} ล./กก. | เปลือกสด: ${l.pulp} กก./กก.`:`เปลือกแห้ง: ${l.husk} กก./กก. | อบ: ${l.dryer?'ใช้':'ตากแดด'}`} | GHG: ${(l.procEm*1000).toFixed(2)} kgCO₂e | ⏱️ ${(l.machineHours||0)} ชม. | 💰 ${(l.unitPrice||0)} บาท/กก.</div>${spWarn}${spHtml}</div>`;
+
+  });
+
+  if(!lots.length)html='<p style="font-size:12px;color:var(--faint);text-align:center;padding:10px 0">ยังไม่มีล็อต</p>';
+
+  document.getElementById('lotList').innerHTML=html;
+
+  document.getElementById('t_wet').textContent=Math.round(wKg).toLocaleString();
+
+  document.getElementById('t_dry').textContent=Math.round(dKg).toLocaleString();
+
+  document.getElementById('t_out').textContent=Math.round(wOut+dOut).toLocaleString();
+
+
+
+  var sel=document.getElementById('spLotSel');
+
+  if(sel){
+
+    var cur=sel.value;
+
+    sel.innerHTML=lots.map((l,i)=>`<option value="${i}">${l.name} (${l.type==='wet'?'Wet':'Dry'})</option>`).join('')||'<option value="">— ยังไม่มีล็อต —</option>';
+
+    if(cur&&lots[cur])sel.value=cur;
+
+  }
+
+  var spList=document.getElementById('subProductList');
+
+  if(spList){
+
+    var any=lots.some(l=>l.subProducts&&l.subProducts.length);
+
+    spList.innerHTML=any?'<div class="hint">รายการผลิตภัณฑ์ย่อยแสดงอยู่ใต้การ์ดล็อตแต่ละรายการด้านบน</div>':'<p style="font-size:12px;color:var(--faint);text-align:center;padding:6px 0">ยังไม่มีการแบ่งผลิตภัณฑ์ย่อย</p>';
+
+  }
+
+}
+
+function addSubProduct(){
+
+  var idx=document.getElementById('spLotSel').value;
+
+  if(idx===''||idx===undefined||!lots[idx]){alert('กรุณาเพิ่มล็อตอย่างน้อย 1 ล็อตก่อน');return;}
+
+  var name=document.getElementById('spName').value.trim();
+
+  var kg=gv('spKg');
+
+  if(!name){alert('กรุณาระบุชื่อผลิตภัณฑ์ย่อย');return;}
+
+  if(!kg||kg<=0){alert('กรุณากรอกปริมาณผลิตภัณฑ์ย่อยมากกว่า 0');return;}
+
+  var hours=gv('spHours'),price=gv('spPrice');
+
+  if(!lots[idx].subProducts)lots[idx].subProducts=[];
+
+  lots[idx].subProducts.push({name,kg,hours,price});
+
+  saveLots();renderLots();
+
+  document.getElementById('spName').value='';document.getElementById('spKg').value='';
+
+  document.getElementById('spHours').value='';document.getElementById('spPrice').value='';
+
+}
+
+function delSubProduct(lotIdx,spIdx){
+
+  if(!lots[lotIdx]||!lots[lotIdx].subProducts)return;
+
+  lots[lotIdx].subProducts.splice(spIdx,1);
+
+  saveLots();renderLots();
+
+}
+
+function calcAnn(){
+
+  saveAnnualState();
+
+  var ef2=0.4999/1000;
+
+  var totalKwh=gv('eHuller')+gv('ePump')+gv('eMucil')+gv('eDryHull')+gv('eDryer')+gv('eGrader')+gv('eRoaster')+gv('ePack')+gv('eCool')+gv('eOffice')-gv('eSolar');
+
+  var s1={lpg:gv('fLPG')*2.9436/1000,diesel:gv('fDiesel')*2.5882/1000,petrol:gv('fPetrol')*2.0539/1000,ng:gv('fNG')*2.2630/1000,wood:gv('fWood')*0.275/1000,r32:gv('rR32')*677/1000,r410:gv('rR410')*2088/1000,r22:gv('rR22')*1810/1000,lots:lots.reduce((a,l)=>a+l.procEm,0)};
+
+  var s1t=Object.values(s1).reduce((a,b)=>a+b,0);
+
+  var s2t=Math.max(0,totalKwh*ef2);
+
+  var s3={t1w:gv('t1Wet')*0.2311/1000,t1d:gv('t1Dry')*0.2311/1000,t1m:gv('t1Med')*0.5765/1000,t2b:gv('t2Bean')*0.2311/1000,t2r:gv('t2Roast')*0.2311/1000,t2h:gv('t2Heavy')*0.9158/1000,tcar:gv('tCar')*0.1705/1000,tmoto:gv('tMoto')*0.0878/1000,paper:gv('pPaper')*3.15/1000,water:gv('pWater')*0.344/1000,waste:gv('pWaste')*0.5015/1000};
+
+  var s3t=Object.values(s3).reduce((a,b)=>a+b,0);
+
+  document.getElementById('ann_s12').textContent=(s1t+s2t).toFixed(3);
+
+  document.getElementById('ann_s3').textContent=s3t.toFixed(3);
+
+  window._annRes={s1,s1t,s2t,s3,s3t,total:s1t+s2t+s3t};
+
+  return window._annRes;
+
+}
+
+function doAnnCalc(){calcAnn();goPage('result');renderResult();}
+
+function renderResult(){
+
+  if(!window._annRes)calcAnn();
+
+  var r=window._annRes,tot=r.total;
+
+  document.getElementById('rTotal').textContent=tot.toFixed(3);
+
+  document.getElementById('rS1').textContent=r.s1t.toFixed(3);
+
+  document.getElementById('rS2').textContent=r.s2t.toFixed(3);
+
+  document.getElementById('rS3').textContent=r.s3t.toFixed(3);
+
+  var wOut=lots.filter(l=>l.type==='wet').reduce((a,l)=>a+l.output,0);
+
+  var dOut=lots.filter(l=>l.type==='dry').reduce((a,l)=>a+l.output,0);
+
+  var wEM=lots.filter(l=>l.type==='wet').reduce((a,l)=>a+l.procEm,0);
+
+  var dEM=lots.filter(l=>l.type==='dry').reduce((a,l)=>a+l.procEm,0);
+
+  document.getElementById('rWetOut').textContent=Math.round(wOut).toLocaleString();
+
+  document.getElementById('rDryOut').textContent=Math.round(dOut).toLocaleString();
+
+  document.getElementById('rWetEm').textContent=wOut>0?(wEM*1000/wOut).toFixed(3):'—';
+
+  document.getElementById('rDryEm').textContent=dOut>0?(dEM*1000/dOut).toFixed(3):'—';
+
+  var totalOut=wOut+dOut;var pk=totalOut>0?(tot*1000/totalOut).toFixed(3):'—';
+
+  document.getElementById('rPerKg').textContent=pk;
+
+  var rb=document.getElementById('rRating');var pn=parseFloat(pk);
+
+  if(isNaN(pn)){rb.textContent='—';rb.style.cssText='';}
+
+  else if(pn<2){rb.textContent='ดีมาก 🌿';rb.style.cssText='background:var(--accent-l);color:var(--s1)';}
+
+  else if(pn<5){rb.textContent='ปานกลาง';rb.style.cssText='background:var(--warn-l);color:var(--warn)';}
+
+  else{rb.textContent='ต้องปรับปรุง';rb.style.cssText='background:var(--danger-l);color:var(--danger)';}
+
+  var bc=document.getElementById('annBars');bc.innerHTML='';
+
+  [['Scope 1 — เชื้อเพลิง+กระบวนการ (TGO 2565)',r.s1t,'c1'],['Scope 2 — ไฟฟ้า Grid EF 0.4999 (TGO 2565)',r.s2t,'c2'],['Scope 3 — ขนส่ง/วัสดุ (TGO 2566)',r.s3t,'c3']].forEach(x=>{var pct=tot>0?Math.round(x[1]/tot*100):0;bc.innerHTML+=`<div class="bar-row"><div class="bar-lbl"><span>${x[0]}</span><span>${x[1].toFixed(3)} t (${pct}%)</span></div><div class="bar-track"><div class="bar-fill ${x[2]}" style="width:${pct}%"></div></div></div>`;});
+
+  var rows=[['กระบวนการ Wet (IPCC Vol.5/TGO)','1',wEM],['กระบวนการ Dry (IPCC Vol.4/TGO)','1',dEM],['LPG TGO 2.9436','1',r.s1.lpg],['ดีเซล B7 TGO 2.5882','1',r.s1.diesel],['เบนซิน E10 TGO 2.0539','1',r.s1.petrol],['ก๊าซธรรมชาติ TGO 2.2630','1',r.s1.ng],['ฟืน/แกลบ TGO 0.275','1',r.s1.wood],['สารทำความเย็น GWP AR5/TGO','1',r.s1.r32+r.s1.r410+r.s1.r22],['ไฟฟ้า Grid TGO 0.4999','2',r.s2t],['ขนส่ง inbound TGO 2566','3',r.s3.t1w+r.s3.t1d+r.s3.t1m],['ขนส่ง outbound TGO 2566','3',r.s3.t2b+r.s3.t2r+r.s3.t2h],['การเดินทาง TGO 2566','3',r.s3.tcar+r.s3.tmoto],['กระดาษ A4 TGO 3.15','3',r.s3.paper],['น้ำประปา TGO 0.344','3',r.s3.water],['ขยะฝังกลบ TGO 0.5015','3',r.s3.waste]].filter(x=>x[2]>0.0000001).sort((a,b)=>b[2]-a[2]);
+
+  var tb=document.getElementById('annDetail');tb.innerHTML='';
+
+  rows.forEach(row=>{var pct=tot>0?(row[2]/tot*100).toFixed(1):'0';tb.innerHTML+=`<tr><td style="font-size:11px">${row[0]}</td><td><span class="sb sb${row[1]}">Scope ${row[1]}</span></td><td style="text-align:right;font-weight:600;font-family:'IBM Plex Mono',monospace">${row[2].toFixed(4)}</td><td style="text-align:right;color:var(--muted)">${pct}%</td></tr>`;});
+
+  if(!rows.length)tb.innerHTML='<tr><td colspan="4" style="text-align:center;padding:12px;color:var(--faint)">กรอกข้อมูลให้ครบเพื่อดูรายละเอียด</td></tr>';
+
+  var tips=[];
+
+  if(wEM>dEM&&wOut>0)tips.push('<div class="warn-box">⚠️ Wet process ปล่อย GHG สูงกว่า Dry — เปลี่ยนระบบบำบัดเป็น Biogas ลด MCF จาก 0.1→0.01 (TGO/IPCC) ลดได้ 90%</div>');
+
+  if(r.s2t>0.5)tips.push('<div class="tip">☀️ Solar Rooftop ลด Scope 2 ได้ถึง 80% — Grid EF TGO = 0.4999 kgCO₂e/kWh</div>');
+
+  if(r.s1.lpg>0.2)tips.push('<div class="tip">🔥 LPG EF TGO = 2.9436 สูง — เปลี่ยนเครื่องคั่วเป็นไฟฟ้าจาก Solar</div>');
+
+  if(r.s1.r410+r.s1.r22>0.05)tips.push('<div class="warn-box">❄️ R-410A/R-22 GWP สูง — เปลี่ยนเป็น R-32 (GWP=677 TGO AR5) ลดได้ 68%</div>');
+
+  if(!tips.length)tips.push('<div class="tip">กรอกข้อมูลให้ครบทุกเมนูเพื่อรับคำแนะนำเฉพาะโรงงาน</div>');
+
+  document.getElementById('annRecs').innerHTML=tips.join('');
+
+  renderDash();
+
+}
+
+
+
+// ===== CARBON ALLOCATION ENGINE (CFO -> CFP) =====
+
+function getAllocationUnits(){
+
+  var units=[];
+
+  lots.forEach(l=>{
+
+    if(l.subProducts&&l.subProducts.length){
+
+      l.subProducts.forEach(sp=>{
+
+        units.push({label:l.name+' — '+sp.name,type:l.type,output:sp.kg||0,machineHours:sp.hours||0,unitPrice:sp.price||0});
+
+      });
+
+    }else{
+
+      units.push({label:l.name,type:l.type,output:l.output||0,machineHours:l.machineHours||0,unitPrice:l.unitPrice||0});
+
+    }
+
+  });
+
+  return units;
+
+}
+
+var currentBasis='mass_based';
+
+var basisDescriptions={
+
+  mass_based:'สัดส่วน = ปริมาณผลผลิตของล็อต (กก.สาร) ÷ ปริมาณผลผลิตรวมทุกล็อต',
+
+  machine_hour_based:'สัดส่วน = ชั่วโมงเครื่องจักรที่ใช้ของล็อต ÷ ชั่วโมงเครื่องจักรรวมทุกล็อต',
+
+  economic_value_based:'สัดส่วน = มูลค่าขาย (ผลผลิต×ราคา) ของล็อต ÷ มูลค่าขายรวมทุกล็อต'
+
+};
+
+function setBasis(b){
+
+  currentBasis=b;
+
+  var map={mass_based:'basisMass',machine_hour_based:'basisHour',economic_value_based:'basisValue'};
+
+  ['basisMass','basisHour','basisValue'].forEach(id=>document.getElementById(id).classList.remove('sel'));
+
+  document.getElementById(map[b]).classList.add('sel');
+
+  document.getElementById('basisDesc').textContent=basisDescriptions[b];
+
+  document.getElementById('allocErr').style.display='none';
+
+}
+
+function showAllocErr(msg){
+
+  var e=document.getElementById('allocErr');e.textContent=msg;e.style.display='block';
+
+  document.getElementById('allocResultCard').style.display='none';
+
+}
+
+function calcAllocation(){
+
+  document.getElementById('allocErr').style.display='none';
+
+  if(!lots.length){showAllocErr('⚠️ ยังไม่มีข้อมูลล็อตการผลิต กรุณาเพิ่มล็อตในหน้า "ล็อตรับแปรรูป" ก่อนทำการปันส่วน');return;}
+
+  var units=getAllocationUnits();
+
+  var ann=calcAnn(); // always recompute to get the latest CFO
+
+  var cfoTon=ann.s1t+ann.s2t;         // tCO2e (Scope 1+2 = CFO)
+
+  var cfoKg=cfoTon*1000;              // kgCO2e for lot-level precision
+
+  document.getElementById('alloc_cfo').textContent=cfoTon.toFixed(3);
+
+  document.getElementById('alloc_lots').textContent=units.length;
+
+
+
+  var denom=0;
+
+  units.forEach(u=>{
+
+    if(currentBasis==='mass_based') denom+=(u.output||0);
+
+    else if(currentBasis==='machine_hour_based') denom+=(u.machineHours||0);
+
+    else denom+=(u.output||0)*(u.unitPrice||0);
+
+  });
+
+
+
+  if(denom<=0){
+
+    var msgs={
+
+      mass_based:'ปริมาณผลผลิตรวมของทุกล็อต/ผลิตภัณฑ์ย่อยเป็นศูนย์',
+
+      machine_hour_based:'ยังไม่มีการกรอกชั่วโมงเครื่องจักรในล็อต/ผลิตภัณฑ์ย่อยใดเลย',
+
+      economic_value_based:'ยังไม่มีการกรอกราคาขายในล็อต/ผลิตภัณฑ์ย่อยใดเลย'
+
+    };
+
+    showAllocErr('⚠️ ไม่สามารถคำนวณได้: '+msgs[currentBasis]+' — กรุณาเพิ่ม/แก้ไขข้อมูลในหน้า "ล็อตรับแปรรูป" ก่อนเลือกเกณฑ์นี้');
+
+    return;
+
+  }
+
+  if(cfoTon<=0){
+
+    showAllocErr('⚠️ ยังไม่มีค่า CFO (Scope 1+2) กรุณากรอกข้อมูลพลังงานในหน้า "พลังงาน (ปีรวม)" ก่อน');
+
+    return;
+
+  }
+
+
+
+  var results=units.map(u=>{
+
+    var num = currentBasis==='mass_based' ? (u.output||0)
+
+            : currentBasis==='machine_hour_based' ? (u.machineHours||0)
+
+            : (u.output||0)*(u.unitPrice||0);
+
+    var share = num/denom;
+
+    var allocatedCO2e = cfoKg*share;
+
+    var perUnit = (u.output>0) ? allocatedCO2e/u.output : 0;
+
+    return {name:u.label,type:u.type,output:u.output||0,share,allocatedCO2e,perUnit};
+
+  });
+
+
+
+  window._allocResults={basis:currentBasis,cfoKg,cfoTon,results,ts:new Date().toISOString()};
+
+  renderAllocation();
+
+}
+
+function renderAllocation(){
+
+  var r=window._allocResults;if(!r)return;
+
+  var html='';
+
+  r.results.forEach(x=>{
+
+    var tc=x.type==='wet'?'bg-wet':'bg-dry';var tl=x.type==='wet'?'Wet':'Dry';
+
+    html+=`<tr><td>${x.name}</td><td><span class="${tc}">${tl}</span></td><td class="mono" style="text-align:right">${Math.round(x.output).toLocaleString()}</td><td class="mono" style="text-align:right">${(x.share*100).toFixed(1)}%</td><td class="mono" style="text-align:right">${x.allocatedCO2e.toFixed(2)}</td><td class="mono" style="text-align:right;font-weight:700;color:var(--accent)">${x.perUnit.toFixed(4)}</td></tr>`;
+
+  });
+
+  document.getElementById('allocBody').innerHTML=html;
+
+  document.getElementById('allocResultCard').style.display='block';
+
+  var basisLabel={mass_based:'ปริมาณผลผลิต (Mass-based)',machine_hour_based:'ชั่วโมงเครื่องจักร (Machine-hour-based)',economic_value_based:'มูลค่าทางเศรษฐกิจ (Economic-value-based)'}[r.basis];
+
+  document.getElementById('allocMeta').innerHTML='📌 เกณฑ์ที่ใช้: <b>'+basisLabel+'</b> | CFO ที่นำมาปันส่วน: <b>'+r.cfoTon.toFixed(3)+' tCO₂e</b> (Scope 1+2) | คำนวณเมื่อ: '+new Date(r.ts).toLocaleString('th-TH');
+
+}
+
+function exportAllocCSV(){
+
+  var r=window._allocResults;
+
+  if(!r){alert('กรุณากดคำนวณปันส่วนคาร์บอนก่อน');return;}
+
+  var basisLabel={mass_based:'mass_based',machine_hour_based:'machine_hour_based',economic_value_based:'economic_value_based'}[r.basis];
+
+  var rows=['ล็อต_หรือผลิตภัณฑ์ย่อย,ประเภท,ผลผลิต_กก,สัดส่วน_percent,คาร์บอนที่ปันส่วน_kgCO2e,CFP_ต่อหน่วย_kgCO2e_ต่อกก,เกณฑ์ปันส่วน,CFO_รวม_tCO2e,คำนวณเมื่อ'];
+
+  r.results.forEach(x=>{rows.push([x.name,x.type,x.output.toFixed(2),(x.share*100).toFixed(2),x.allocatedCO2e.toFixed(4),x.perUnit.toFixed(4),basisLabel,r.cfoTon.toFixed(4),r.ts].join(','));});
+
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+rows.join('\n')],{type:'text/csv;charset=utf-8'}));a.download='cfp_allocation_'+basisLabel+'_'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+
+}
+
+</script>
+
+</body>
+
+</html>
+
+
+
+แก้ให้ หน้า สแกนรูปให้ทำงานได้ และ มีให้กรอกเองด้วย(แก้ปัญหาในการสแกนไม่ได้)
+
+
+
+
+
+

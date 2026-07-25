@@ -1,0 +1,221 @@
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const PORT = process.env.PORT || 3000;
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+const MODEL = process.env.GEMINI_MODEL || 'gemini-3-flash-preview';
+
+if (!GEMINI_API_KEY) {
+  console.error('ไม่พบ GEMINI_API_KEY');
+  console.error('Windows: set GEMINI_API_KEY=คีย์ของคุณ');
+  process.exit(1);
+}
+
+const ROOT = process.cwd();
+const MIME = {
+  '.html':'text/html; charset=utf-8',
+  '.js':'text/javascript; charset=utf-8',
+  '.css':'text/css; charset=utf-8'
+};
+const allowedKeys = [
+  'diesel_l','petrol_l','lpg_kg','ng_kg','wood_kg',
+  'kwh','solar_kwh','water_m3','waste_kg',
+  'pickup_km','pickup_in_km','pickup_out_km','truck6_km','truck10_km',
+  'coffee_wet_kg','coffee_dry_kg'
+];
+
+function send(res,status,data,type='application/json; charset=utf-8'){
+  res.writeHead(status,{
+    'Content-Type':type,
+    'Cache-Control':'no-store',
+    'Access-Control-Allow-Origin':'*'
+  });
+  res.end(type.startsWith('application/json') ? JSON.stringify(data) : data);
+}
+
+function readBody(req){
+  return new Promise((resolve,reject)=>{
+    let b='';
+    req.on('data',c=>{
+      b += c;
+      if (b.length > 20_000_000) {
+        reject(new Error('รูปภาพใหญ่เกินไป'));
+        req.destroy();
+      }
+    });
+    req.on('end',()=>resolve(b));
+    req.on('error',reject);
+  });
+}
+
+function imageParts(dataUrl){
+  const m = /^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/.exec(dataUrl || '');
+  if(!m) throw new Error('รูปภาพไม่ถูกต้อง');
+  return { mimeType:m[1], data:m[2] };
+}
+
+function extractText(data){
+  const parts = data?.candidates?.[0]?.content?.parts || [];
+  return parts.map(p=>p.text || '').join('').trim();
+}
+
+const server = http.createServer(async (req,res)=>{
+  if(req.method === 'OPTIONS'){
+    res.writeHead(204,{
+      'Access-Control-Allow-Origin':'*',
+      'Access-Control-Allow-Headers':'Content-Type',
+      'Access-Control-Allow-Methods':'POST,GET,OPTIONS'
+    });
+    return res.end();
+  }
+
+  if(req.method === 'GET' && req.url === '/api/health'){
+    return send(res,200,{ok:true,provider:'Google Gemini',model:MODEL});
+  }
+
+  if(req.method === 'POST' && req.url === '/api/read-carbon-document'){
+    try{
+      const {image,docType} = JSON.parse(await readBody(req));
+      const img = imageParts(image);
+
+      const prompt = `คุณเป็น AI Vision สำหรับระบบ Carbon Footprint โรงแปรรูปกาแฟ
+ประเภทเอกสารที่ผู้ใช้เลือก: ${docType || 'general'}
+
+ก่อนอ่านตัวเลข ให้ตรวจสอบก่อนว่าเอกสาร/ภาพนี้เกี่ยวข้องกับระบบ Carbon Footprint โรงแปรรูปกาแฟหรือไม่
+เอกสารที่ยอมรับ เช่น บิลค่าไฟ บิลน้ำ บิลน้ำมัน/เชื้อเพลิง ใบชั่งกาแฟ เอกสารขนส่ง ใบเสร็จวัตถุดิบ/ของเสีย หรือเอกสารที่มีข้อมูลกิจกรรมซึ่งใช้คำนวณ Scope 1-3
+ถ้าเป็นเอกสารไม่เกี่ยวข้อง เช่น ใบเสร็จอาหาร เสื้อผ้า ของใช้ทั่วไป รูปคน รูปสัตว์ รูปวิว หรือเอกสารที่ไม่มีข้อมูลสำหรับ Carbon Assessment:
+- ตั้ง relevant=false
+- fields ต้องเป็น []
+- ใส่ reject_reason เป็นภาษาไทยสั้น ๆ ว่าเอกสารนี้ไม่เกี่ยวข้องกับ Carbon Assessment และควรอัปโหลดเอกสารประเภทใด
+ห้ามพยายามนำยอดเงินหรือเลขอื่นจากเอกสารที่ไม่เกี่ยวข้องมาเป็นค่าคาร์บอน
+
+ถ้าเกี่ยวข้อง ให้ตั้ง relevant=true แล้วอ่านข้อมูลจากภาพโดยใช้บริบทของเอกสาร ไม่ใช่ OCR อย่างเดียว
+ดึงเฉพาะค่าที่มองเห็นและมีหลักฐานในภาพ ห้ามเดาตัวเลข
+ถ้าไม่มั่นใจให้ละเว้น field นั้น
+อย่าสับสน "ยอดเงิน/บาท" กับปริมาณ เช่น kWh, ลิตร, kg, m3 หรือ km
+วันที่ให้คืนเป็น YYYY-MM-DD ถ้าอ่านได้
+
+รหัส ef_key ที่อนุญาต:
+${allowedKeys.join(', ')}
+
+ความหมาย:
+diesel_l=ดีเซลลิตร
+petrol_l=เบนซิน/แก๊สโซฮอล์ลิตร
+lpg_kg=LPG กก.
+ng_kg=ก๊าซธรรมชาติ กก.
+wood_kg=ฟืน/ชีวมวล กก.
+kwh=ไฟฟ้าจาก Grid kWh
+solar_kwh=ไฟฟ้า Solar kWh
+water_m3=น้ำ m3
+waste_kg=ขยะ กก.
+pickup_in_km=รถกระบะขาเข้า km
+pickup_out_km=รถกระบะขาออก km
+pickup_km=รถกระบะที่แยกขาเข้า/ออกไม่ได้ km
+truck6_km=รถ 6 ล้อ km
+truck10_km=รถ 10 ล้อ km
+coffee_wet_kg=กาแฟ Wet/เชอร์รี่/ผลสด kg
+coffee_dry_kg=กาแฟ Dry/กะลา/เมล็ดแห้ง kg
+
+ตอบตาม schema เท่านั้น`;
+
+      const schema = {
+        type:'OBJECT',
+        properties:{
+          relevant:{type:'BOOLEAN'},
+          reject_reason:{type:'STRING'},
+          doc_type:{type:'STRING'},
+          date:{type:'STRING', nullable:true},
+          fields:{
+            type:'ARRAY',
+            items:{
+              type:'OBJECT',
+              properties:{
+                key:{type:'STRING'},
+                value:{type:'NUMBER'},
+                unit:{type:'STRING'},
+                ef_key:{type:'STRING', enum:allowedKeys}
+              },
+              required:['key','value','unit','ef_key']
+            }
+          },
+          notes:{type:'STRING'}
+        },
+        required:['relevant','reject_reason','doc_type','fields','notes']
+      };
+
+      const apiUrl =
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`;
+
+      const r = await fetch(apiUrl,{
+        method:'POST',
+        headers:{
+          'x-goog-api-key':GEMINI_API_KEY,
+          'Content-Type':'application/json'
+        },
+        body:JSON.stringify({
+          contents:[{
+            role:'user',
+            parts:[
+              {inlineData:{mimeType:img.mimeType,data:img.data}},
+              {text:prompt}
+            ]
+          }],
+          generationConfig:{
+            responseMimeType:'application/json',
+            responseSchema:schema
+          }
+        })
+      });
+
+      const data = await r.json();
+      if(!r.ok){
+        throw new Error(data?.error?.message || `Gemini API HTTP ${r.status}`);
+      }
+
+      const text = extractText(data);
+      if(!text) throw new Error('Gemini ไม่ส่งผลลัพธ์กลับมา');
+
+      let out;
+      try { out = JSON.parse(text); }
+      catch { throw new Error('Gemini ส่ง JSON ที่อ่านไม่ได้'); }
+
+      if(out.relevant === false){
+        return send(res,422,{
+          error: out.reject_reason || 'เอกสารนี้ไม่เกี่ยวข้องกับ Carbon Assessment กรุณาอัปโหลดบิลหรือเอกสารที่เกี่ยวกับพลังงาน เชื้อเพลิง น้ำ กาแฟ ขนส่ง ของเสีย หรือกิจกรรมที่ใช้คำนวณคาร์บอน',
+          irrelevant_document:true,
+          doc_type:out.doc_type || 'unrelated'
+        });
+      }
+
+      out.fields = (Array.isArray(out.fields) ? out.fields : [])
+        .filter(f => allowedKeys.includes(f.ef_key) &&
+          Number.isFinite(Number(f.value)) && Number(f.value) >= 0)
+        .map(f => ({
+          key:String(f.key || f.ef_key),
+          value:Number(f.value),
+          unit:String(f.unit || ''),
+          ef_key:f.ef_key
+        }));
+
+      return send(res,200,out);
+    }catch(e){
+      return send(res,500,{error:e?.message || 'Gemini Vision อ่านเอกสารไม่สำเร็จ'});
+    }
+  }
+
+  let requested = decodeURIComponent((req.url || '/').split('?')[0]);
+  if(requested === '/') requested = '/carbon_assessment_gemini.html';
+  const safe = path.basename(requested);
+  const fp = path.join(ROOT,safe);
+
+  if(!fs.existsSync(fp)) return send(res,404,'Not found','text/plain; charset=utf-8');
+  const ext = path.extname(fp);
+  return send(res,200,fs.readFileSync(fp),MIME[ext] || 'application/octet-stream');
+});
+
+server.listen(PORT, '0.0.0.0', ()=>{
+  console.log(`Carbon Assessment + Gemini Vision`);
+  console.log(`เปิดเว็บ: http://localhost:${PORT}`);
+  console.log(`Model: ${MODEL}`);
+});
