@@ -18,7 +18,7 @@ Learn how to customize
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Carbon Assessment — โรงแปรรูปกาแฟ (TGO)</title>
+<title>Carbon Track (TGO)</title>
 
 <style>
 
@@ -356,6 +356,34 @@ hr.div{border:none;border-top:1px solid var(--border);margin:10px 0}
 
 .mnav-btn.on{color:var(--accent);font-weight:600}
 
+
+/* ===== Carbon Track V16 centered confirm modal ===== */
+.ct-modal-backdrop{
+  position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;
+  padding:20px;background:rgba(15,23,42,.48);backdrop-filter:blur(4px);
+}
+.ct-modal-backdrop.show{display:flex;animation:ctFade .16s ease-out}
+.ct-modal{
+  width:min(420px,calc(100vw - 32px));background:#fff;border:1px solid #e7e5e4;
+  border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.22);padding:24px;
+  text-align:center;animation:ctPop .18s ease-out;
+}
+.ct-modal-icon{
+  width:58px;height:58px;margin:0 auto 14px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:28px;
+  background:#fff1f2;color:#dc2626;
+}
+.ct-modal-title{font-size:18px;font-weight:800;color:#1c1917;margin-bottom:8px}
+.ct-modal-text{font-size:13px;line-height:1.65;color:#78716c;margin-bottom:20px}
+.ct-modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ct-modal-btn{border:0;border-radius:12px;padding:11px 14px;font-weight:700;cursor:pointer;font-family:inherit}
+.ct-modal-cancel{background:#f5f5f4;color:#44403c}
+.ct-modal-delete{background:#dc2626;color:#fff}
+.ct-modal-cancel:hover{background:#e7e5e4}
+.ct-modal-delete:hover{background:#b91c1c}
+@keyframes ctFade{from{opacity:0}to{opacity:1}}
+@keyframes ctPop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+
 </style>
 
 
@@ -378,7 +406,7 @@ window.alert = function(){};
 
     <div>
 
-      <h1>🌿 Carbon Assessment — โรงแปรรูปกาแฟ</h1>
+      <h1>🌿 Carbon Track</h1>
 
       <p>ระบบประเมิน GHG ครบวงจร สำหรับวิสาหกิจชุมชน</p>
 
@@ -506,7 +534,7 @@ window.alert = function(){};
 
     <div style="overflow-x:auto"><table>
 
-      <thead><tr><th>วันที่</th><th>Scope1</th><th>Scope2</th><th>Scope3</th><th>รวม (kgCO₂e)</th><th>หมายเหตุ</th></tr></thead>
+      <thead><tr><th>วันที่</th><th>Scope1</th><th>Scope2</th><th>Scope3</th><th>รวม (kgCO₂e)</th><th>หมายเหตุ</th><th>ลบ</th></tr></thead>
 
       <tbody id="db-recent"></tbody>
 
@@ -782,8 +810,6 @@ window.alert = function(){};
         <option value="coffee">ใบชั่งน้ำหนักกาแฟ / ใบรับของ</option>
 
         <option value="transport">ใบงานขนส่ง / บิลรถ</option>
-
-        <option value="general">เอกสารทั่วไป</option>
 
       </select>
 <div id="docTypeWarn" style="color:#dc2626;font-size:11px;font-weight:700;margin-top:6px">
@@ -1836,7 +1862,25 @@ function renderLog(){
 
 }
 
-function delLog(id){if(!confirm('ลบรายการนี้?'))return;logs=logs.filter(l=>l.id!==id);localStorage.setItem('carbonLogs',JSON.stringify(logs));renderLog();renderDash();}
+var _deleteLogId=null;
+function delLog(id){
+  _deleteLogId=id;
+  document.getElementById('ctConfirmModal').classList.add('show');
+}
+function closeDeleteModal(){
+  _deleteLogId=null;
+  document.getElementById('ctConfirmModal').classList.remove('show');
+}
+function confirmDeleteLog(){
+  if(_deleteLogId===null)return;
+  logs=logs.filter(l=>l.id!==_deleteLogId);
+  localStorage.setItem('carbonLogs',JSON.stringify(logs));
+  closeDeleteModal();
+  renderLog();
+  renderDash();
+}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDeleteModal();});
+document.addEventListener('click',function(e){var m=document.getElementById('ctConfirmModal');if(e.target===m)closeDeleteModal();});
 
 function clearAll(){if(!confirm('ลบข้อมูลทั้งหมด?'))return;logs=[];localStorage.setItem('carbonLogs',JSON.stringify(logs));renderLog();renderDash();}
 
@@ -1880,9 +1924,9 @@ function renderDash(){
 
   var html='';
 
-  if(!recent.length)html='<tr><td colspan="6" style="text-align:center;padding:14px;color:var(--faint)">ยังไม่มีข้อมูล — เริ่มบันทึกได้เลย</td></tr>';
+  if(!recent.length)html='<tr><td colspan="7" style="text-align:center;padding:14px;color:var(--faint)">ยังไม่มีข้อมูล — เริ่มบันทึกได้เลย</td></tr>';
 
-  else recent.forEach(l=>{html+=`<tr><td class="mono">${l.dateKey}</td><td class="mono" style="color:var(--s1)">${l.s1.toFixed(2)}</td><td class="mono" style="color:var(--s2)">${l.s2.toFixed(2)}</td><td class="mono" style="color:var(--s3)">${l.s3.toFixed(2)}</td><td class="mono" style="font-weight:700">${l.total.toFixed(2)}</td><td style="color:var(--muted);font-size:10px">${l.note||'—'}</td></tr>`;});
+  else recent.forEach(l=>{html+=`<tr><td class="mono">${l.dateKey}</td><td class="mono" style="color:var(--s1)">${l.s1.toFixed(2)}</td><td class="mono" style="color:var(--s2)">${l.s2.toFixed(2)}</td><td class="mono" style="color:var(--s3)">${l.s3.toFixed(2)}</td><td class="mono" style="font-weight:700">${l.total.toFixed(2)}</td><td style="color:var(--muted);font-size:10px">${l.note||'—'}</td><td><button class="del-log" title="ลบรายการ" onclick="delLog(${l.id})">ลบ</button></td></tr>`;});
 
   document.getElementById('db-recent').innerHTML=html;
 
@@ -2514,6 +2558,19 @@ function exportAllocCSV(){
 }
 
 </script>
+
+
+<div id="ctConfirmModal" class="ct-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ctModalTitle">
+  <div class="ct-modal">
+    <div class="ct-modal-icon">🗑️</div>
+    <div class="ct-modal-title" id="ctModalTitle">ยืนยันการลบรายการ</div>
+    <div class="ct-modal-text">คุณต้องการลบรายการนี้ใช่ไหม?<br>ข้อมูลที่ลบแล้วจะไม่สามารถกู้คืนได้</div>
+    <div class="ct-modal-actions">
+      <button type="button" class="ct-modal-btn ct-modal-cancel" onclick="closeDeleteModal()">ยกเลิก</button>
+      <button type="button" class="ct-modal-btn ct-modal-delete" onclick="confirmDeleteLog()">ลบรายการ</button>
+    </div>
+  </div>
+</div>
 
 </body>
 
