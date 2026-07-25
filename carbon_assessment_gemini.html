@@ -384,6 +384,38 @@ hr.div{border:none;border-top:1px solid var(--border);margin:10px 0}
 @keyframes ctFade{from{opacity:0}to{opacity:1}}
 @keyframes ctPop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
 
+
+.edit-log{
+  border:0;border-radius:9px;padding:6px 10px;cursor:pointer;
+  font-family:inherit;font-size:11px;font-weight:700;
+  background:#e8f0ff;color:#1d4ed8;white-space:nowrap;
+}
+.edit-log:hover{background:#dbe7ff}
+
+
+/* ===== Carbon Track V19 ===== */
+.del-log{
+  border:1px solid #dc2626 !important;
+  border-radius:9px !important;
+  padding:6px 10px !important;
+  cursor:pointer;
+  font-family:inherit;
+  font-size:11px;
+  font-weight:700;
+  background:#fff !important;
+  color:#dc2626 !important;
+  white-space:nowrap;
+}
+.del-log:hover{background:#fff1f2 !important}
+
+/* multi-bill scan */
+.multi-preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:12px}
+.multi-item{position:relative;border:1px solid #e7e5e4;border-radius:12px;padding:7px;background:#fff}
+.multi-item img{width:100%;height:90px;object-fit:cover;border-radius:8px;display:block}
+.multi-item .mi-name{font-size:9px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:5px}
+.multi-item .mi-rm{position:absolute;right:3px;top:3px;border:0;border-radius:50%;width:23px;height:23px;background:#fff;color:#dc2626;box-shadow:0 1px 6px rgba(0,0,0,.18);cursor:pointer}
+.scan-daily-card{border:1px dashed #86efac;background:#f0fdf4}
+
 </style>
 
 
@@ -534,7 +566,7 @@ window.alert = function(){};
 
     <div style="overflow-x:auto"><table>
 
-      <thead><tr><th>วันที่</th><th>Scope1</th><th>Scope2</th><th>Scope3</th><th>รวม (kgCO₂e)</th><th>หมายเหตุ</th><th>ลบ</th></tr></thead>
+      <thead><tr><th>วันที่</th><th>Scope1</th><th>Scope2</th><th>Scope3</th><th>รวม (kgCO₂e)</th><th>หมายเหตุ</th><th>แก้ไข</th><th>ลบ</th></tr></thead>
 
       <tbody id="db-recent"></tbody>
 
@@ -573,6 +605,16 @@ window.alert = function(){};
   <div class="page-title">📝 บันทึกข้อมูลรายวัน / รายเดือน</div>
 
   <div class="page-sub">กรอกข้อมูลการใช้พลังงานและกิจกรรม | ค่า EF อ้างอิง TGO ทั้งหมด</div>
+
+  <div class="card scan-daily-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div>
+        <div class="card-title" style="margin-bottom:3px">📷 มีบิลอยู่แล้ว?</div>
+        <div style="font-size:11px;color:var(--muted)">สแกนบิลด้วย Gemini AI ได้หลายใบ แล้วรวมข้อมูลเข้าฟอร์มนี้อัตโนมัติ</div>
+      </div>
+      <button class="btn-g" style="width:auto;margin:0;padding:9px 16px" onclick="goPage('image')">📷 สแกนบิล / เอกสาร</button>
+    </div>
+  </div>
 
 
 
@@ -772,57 +814,35 @@ window.alert = function(){};
 
     <div class="upload-zone" id="dropZone" ondrop="handleDrop(event)" ondragover="ev(event,true)" ondragleave="ev(event,false)">
 
-      <input type="file" id="imgInput" accept="image/*" onchange="handleFile(event)">
+      <input type="file" id="imgInput" accept="image/*" multiple onchange="handleFile(event)">
 
       <div style="font-size:36px;margin-bottom:8px">📄</div>
 
-      <div style="font-size:14px;font-weight:600;margin-bottom:4px">วางภาพที่นี่ หรือคลิกเพื่อเลือกไฟล์</div>
+      <div style="font-size:14px;font-weight:600;margin-bottom:4px">วางหลายภาพที่นี่ หรือคลิกเพื่อเลือกหลายไฟล์</div>
 
-      <div style="font-size:11px;color:var(--muted)">รองรับการถ่ายภาพจากมือถือโดยตรง</div>
+      <div style="font-size:11px;color:var(--muted)">รองรับหลายบิลพร้อมกัน และการถ่ายภาพจากมือถือโดยตรง</div>
 
       <div style="font-size:10px;color:var(--faint);margin-top:6px">JPG · PNG · HEIC · WebP</div>
 
     </div>
 
-    <div class="img-preview" id="imgPreview">
-
-      <img id="prevImg" src="" alt="">
-
-      <button class="rm-btn" onclick="clearImg()">✕ ลบ</button>
-
+    <div id="imgPreview" style="display:none">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px">
+        <div style="font-size:11px;font-weight:700">ภาพที่เลือก <span id="imgCount">0</span> ใบ</div>
+        <button class="btn-o" style="padding:5px 9px;font-size:10px" onclick="clearImg()">✕ ล้างทั้งหมด</button>
+      </div>
+      <div class="multi-preview" id="multiPreview"></div>
     </div>
 
     <div class="load-bar" id="loadBar"><div class="load-fill"></div></div>
 
-    <div class="f" style="margin:10px 0 6px">
+    
 
-      <label>ประเภทเอกสาร</label>
-
-      <select id="docType" required>
-<option value="" selected disabled>— กรุณาเลือกประเภทเอกสาร —</option>
-
-        <option value="fuel">บิลน้ำมัน / ใบเสร็จเชื้อเพลิง</option>
-
-        <option value="electric">มิเตอร์ไฟฟ้า / บิลค่าไฟ</option>
-
-        <option value="water">มิเตอร์น้ำ / บิลค่าน้ำ</option>
-
-        <option value="coffee">ใบชั่งน้ำหนักกาแฟ / ใบรับของ</option>
-
-        <option value="transport">ใบงานขนส่ง / บิลรถ</option>
-
-      </select>
-<div id="docTypeWarn" style="color:#dc2626;font-size:11px;font-weight:700;margin-top:6px">
-  ⚠️ กรุณาเลือกประเภทเอกสารก่อนใช้ AI
-</div>
-
-    </div>
-
-    <button class="btn-g" id="btnAI" onclick="readAI()" disabled>✨ Gemini Vision อ่านและดึงข้อมูล Carbon</button>
+    <button class="btn-g" id="btnAI" onclick="readAI()" disabled>✨ Gemini Vision อ่านทุกบิลและดึงข้อมูล Carbon</button>
 
     <div class="ai-box" id="aiResult" style="display:none">
 
-      <div style="font-size:12px;font-weight:600;color:var(--accent)">✅ AI อ่านข้อมูลได้ดังนี้ — ตรวจสอบก่อนนำเข้า</div>
+      <div style="font-size:12px;font-weight:600;color:var(--accent)">✅ AI อ่านข้อมูลจากทุกบิลแล้ว — ตรวจสอบยอดรวมก่อนนำเข้า</div>
 
       <div class="ai-fields" id="aiFields"></div>
 
@@ -1806,6 +1826,27 @@ function calcDaily(){
 
 var logs=JSON.parse(localStorage.getItem('carbonLogs')||'[]');
 
+
+var DAILY_INPUT_IDS=['d_lpg','d_diesel','d_petrol','d_ng','d_wood','d_wet_kg','d_wet_water','d_dry_kg','d_dry_husk','d_m_start','d_m_end','d_kwh','d_solar','d_kwh_net','d_pk_in','d_pk_out','d_t6','d_t10','d_water','d_waste','d_paper'];
+
+function captureDailyInputs(){
+  var o={};
+  DAILY_INPUT_IDS.forEach(function(id){var e=document.getElementById(id);if(e)o[id]=e.value;});
+  return o;
+}
+function resetDailyInputs(clearNote){
+  DAILY_INPUT_IDS.forEach(function(id){
+    var e=document.getElementById(id); if(!e||e.readOnly)return;
+    e.value=(id==='d_dry_husk')?'0.50':'0';
+  });
+  if(clearNote!==false){var n=document.getElementById('d_note');if(n)n.value='';}
+  calcDaily();
+}
+function restoreDailyInputs(raw){
+  resetDailyInputs(false);
+  if(raw)Object.keys(raw).forEach(function(id){var e=document.getElementById(id);if(e&&!e.readOnly)e.value=raw[id];});
+  calcDaily();
+}
 function saveEntry(){
 
   if(!window._daily)calcDaily();
@@ -1814,21 +1855,22 @@ function saveEntry(){
 
   if(r.total===0){alert('ไม่มีข้อมูล — กรุณากรอกอย่างน้อย 1 รายการ');return;}
 
-  var entry={id:Date.now(),dateKey:getDateKey(),period,s1:r.s1,s2:r.s2,s3:r.s3,total:r.total,note:document.getElementById('d_note').value||'',ts:new Date().toISOString()};
+  var oldEdit=_editingLogId!==null ? logs.find(l=>l.id===_editingLogId) : null;
+  var entry={id:oldEdit?oldEdit.id:Date.now(),dateKey:getDateKey(),period,s1:r.s1,s2:r.s2,s3:r.s3,total:r.total,note:document.getElementById('d_note').value||'',raw:captureDailyInputs(),ts:oldEdit?oldEdit.ts:new Date().toISOString(),updatedAt:new Date().toISOString()};
 
+  if(_editingLogId!==null){
+    logs=logs.filter(l=>l.id!==_editingLogId);
+    _editingLogId=null;
+    var saveBtn=document.querySelector('[onclick="saveEntry()"]');
+    if(saveBtn && saveBtn.dataset.normalText) saveBtn.textContent=saveBtn.dataset.normalText;
+  }
   logs.push(entry);
 
   localStorage.setItem('carbonLogs',JSON.stringify(logs));
 
   alert('✅ บันทึกสำเร็จ!\n'+getDateKey()+' | รวม: '+r.total.toFixed(3)+' kgCO₂e');
 
-  ['d_lpg','d_diesel','d_petrol','d_ng','d_wood','d_wet_kg','d_wet_water','d_dry_kg','d_m_start','d_m_end','d_kwh','d_solar','d_kwh_net','d_pk_in','d_pk_out','d_t6','d_t10','d_water','d_waste','d_paper'].forEach(id=>{var el=document.getElementById(id);if(el&&!el.readOnly)el.value='0';});
-
-  document.getElementById('d_dry_husk').value='0.50';
-
-  document.getElementById('d_note').value='';
-
-  calcDaily();renderDash();
+  resetDailyInputs(true);renderDash();
 
 }
 
@@ -1900,6 +1942,40 @@ function exportCSV(){
 
 // ===== DASHBOARD =====
 
+
+var _editingLogId = null;
+
+function editLog(id){
+  var l=logs.find(x=>x.id===id);
+  if(!l)return;
+  _editingLogId=id;
+  period=l.period||'day';
+
+  // Restore date into the variable actually used by this version.
+  var parts=(l.dateKey||'').split('-').map(Number);
+  if(parts.length===3&&parts.every(Number.isFinite)){
+    if(typeof curDate!=='undefined')curDate=new Date(parts[0],parts[1]-1,parts[2]);
+    if(typeof currentDate!=='undefined')currentDate=new Date(parts[0],parts[1]-1,parts[2]);
+  }
+
+  goPage('daily');
+  if(typeof updateDateUI==='function')updateDateUI();
+  if(typeof renderDate==='function')renderDate();
+
+  // New records restore every original field. Old records remain editable from totals/note.
+  if(l.raw)restoreDailyInputs(l.raw);
+  else{
+    resetDailyInputs(false);
+    window._daily={s1:l.s1,s2:l.s2,s3:l.s3,total:l.total};
+    ['d_rs1','d_rs2','d_rs3','d_rtotal'].forEach((id,i)=>{
+      var e=document.getElementById(id);if(e)e.textContent=[l.s1,l.s2,l.s3,l.total][i].toFixed(3);
+    });
+  }
+  var n=document.getElementById('d_note');if(n)n.value=l.note||'';
+  var btn=document.querySelector('[onclick="saveEntry()"]');
+  if(btn){btn.dataset.normalText=btn.dataset.normalText||btn.textContent;btn.textContent='💾 บันทึกการแก้ไข';}
+}
+
 function renderDash(){
 
   var s1=0,s2=0,s3=0;logs.forEach(l=>{s1+=l.s1;s2+=l.s2;s3+=l.s3;});
@@ -1924,9 +2000,9 @@ function renderDash(){
 
   var html='';
 
-  if(!recent.length)html='<tr><td colspan="7" style="text-align:center;padding:14px;color:var(--faint)">ยังไม่มีข้อมูล — เริ่มบันทึกได้เลย</td></tr>';
+  if(!recent.length)html='<tr><td colspan="8" style="text-align:center;padding:14px;color:var(--faint)">ยังไม่มีข้อมูล — เริ่มบันทึกได้เลย</td></tr>';
 
-  else recent.forEach(l=>{html+=`<tr><td class="mono">${l.dateKey}</td><td class="mono" style="color:var(--s1)">${l.s1.toFixed(2)}</td><td class="mono" style="color:var(--s2)">${l.s2.toFixed(2)}</td><td class="mono" style="color:var(--s3)">${l.s3.toFixed(2)}</td><td class="mono" style="font-weight:700">${l.total.toFixed(2)}</td><td style="color:var(--muted);font-size:10px">${l.note||'—'}</td><td><button class="del-log" title="ลบรายการ" onclick="delLog(${l.id})">ลบ</button></td></tr>`;});
+  else recent.forEach(l=>{html+=`<tr><td class="mono">${l.dateKey}</td><td class="mono" style="color:var(--s1)">${l.s1.toFixed(2)}</td><td class="mono" style="color:var(--s2)">${l.s2.toFixed(2)}</td><td class="mono" style="color:var(--s3)">${l.s3.toFixed(2)}</td><td class="mono" style="font-weight:700">${l.total.toFixed(2)}</td><td style="color:var(--muted);font-size:10px">${l.note||'—'}</td><td><button class="edit-log" title="แก้ไขรายการ" onclick="editLog(${l.id})">แก้ไข</button></td><td><button class="del-log" title="ลบรายการ" onclick="delLog(${l.id})">ลบ</button></td></tr>`;});
 
   document.getElementById('db-recent').innerHTML=html;
 
@@ -1939,84 +2015,207 @@ renderDash();
 // ===== IMAGE AI =====
 
 var imgB64=null,_aiData=null;
+var aiImages=[];
 
 function ev(e,on){e.preventDefault();document.getElementById('dropZone').classList.toggle('drag',on);}
 
-function handleDrop(e){e.preventDefault();document.getElementById('dropZone').classList.remove('drag');var f=e.dataTransfer.files[0];if(f)processFile(f);}
-
-function handleFile(e){var f=e.target.files[0];if(f)processFile(f);}
-
-function processFile(f){
-
-  if(!f.type.startsWith('image/')){alert('กรุณาอัปโหลดไฟล์รูปภาพ');return;}
-
-  var r=new FileReader();
-
-  r.onload=function(e){
-
-    imgB64=e.target.result;
-
-    document.getElementById('prevImg').src=imgB64;
-
-    document.getElementById('imgPreview').style.display='block';
-
-    updateAIButtonState();
-
-    document.getElementById('aiResult').style.display='none';
-
-    document.getElementById('aiErr').style.display='none';
-
-  };r.readAsDataURL(f);
-
+function handleDrop(e){
+  e.preventDefault();
+  document.getElementById('dropZone').classList.remove('drag');
+  addFiles(Array.from(e.dataTransfer.files||[]));
 }
 
-function clearImg(){imgB64=null;document.getElementById('imgPreview').style.display='none';document.getElementById('prevImg').src='';document.getElementById('imgInput').value='';document.getElementById('btnAI').disabled=true;document.getElementById('aiResult').style.display='none';}
+function handleFile(e){addFiles(Array.from(e.target.files||[]));e.target.value='';}
+
+function addFiles(files){
+  var imgs=files.filter(f=>f.type&&f.type.startsWith('image/'));
+  if(!imgs.length){alert('กรุณาอัปโหลดไฟล์รูปภาพ');return;}
+  imgs.forEach(f=>{
+    var r=new FileReader();
+    r.onload=function(e){
+      aiImages.push({name:f.name||('ภาพ '+(aiImages.length+1)),data:e.target.result,docType:'auto'});
+      renderMultiPreview();
+    };
+    r.readAsDataURL(f);
+  });
+  document.getElementById('aiResult').style.display='none';
+  document.getElementById('aiErr').style.display='none';
+}
+
+const BILL_TYPE_OPTIONS=[
+ ['auto','🤖 AI เลือกอัตโนมัติ'],
+ ['electricity','⚡ บิลค่าไฟ'],
+ ['fuel','⛽ บิลน้ำมัน / เชื้อเพลิง'],
+ ['water','💧 บิลค่าน้ำ'],
+ ['transport','🚚 ขนส่ง / ค่าขนส่ง'],
+ ['coffee','☕ วัตถุดิบกาแฟ'],
+ ['waste','🗑️ ของเสีย'],
+ ['other_carbon','📄 เอกสาร Carbon อื่น']
+];
+function billTypeOptions(v){
+ return BILL_TYPE_OPTIONS.map(x=>`<option value="${x[0]}" ${x[0]===v?'selected':''}>${x[1]}</option>`).join('');
+}
+function setBillType(i,v){if(aiImages[i])aiImages[i].docType=v;}
+
+function renderMultiPreview(){
+  imgB64=aiImages.length?aiImages[0].data:null;
+  var wrap=document.getElementById('imgPreview'),grid=document.getElementById('multiPreview'),cnt=document.getElementById('imgCount');
+  if(cnt)cnt.textContent=aiImages.length;
+  if(wrap)wrap.style.display=aiImages.length?'block':'none';
+  if(grid)grid.innerHTML=aiImages.map((x,i)=>{
+    if(!x.docType)x.docType='auto';
+    return `<div class="multi-item" style="width:150px;padding-bottom:8px">
+      <button class="mi-rm" onclick="removeAIImage(${i})">×</button>
+      <img src="${x.data}" alt="">
+      <div class="mi-name">${escapeHtml(x.name)}</div>
+      <select onchange="setBillType(${i},this.value)" title="แก้ประเภทเอกสารของบิลนี้"
+        style="width:calc(100% - 8px);margin:6px 4px 0;padding:6px 3px;border:1px solid #d6d3d1;border-radius:7px;background:#fff;font-size:10px">
+        ${billTypeOptions(x.docType)}
+      </select>
+    </div>`;
+  }).join('');
+  updateAIButtonState();
+}
+
+function removeAIImage(i){
+  aiImages.splice(i,1);
+  renderMultiPreview();
+  document.getElementById('aiResult').style.display='none';
+}
+
+function clearImg(){
+  aiImages=[];imgB64=null;_aiData=null;
+  var input=document.getElementById('imgInput');if(input)input.value='';
+  var result=document.getElementById('aiResult');if(result)result.style.display='none';
+  var err=document.getElementById('aiErr');if(err)err.style.display='none';
+  renderMultiPreview();
+}
 
 var AI_ENDPOINT='/api/read-carbon-document';
-var AI_FIELD_MAP={diesel_l:'d_diesel',petrol_l:'d_petrol',lpg_kg:'d_lpg',ng_kg:'d_ng',wood_kg:'d_wood',kwh:'d_kwh',solar_kwh:'d_solar',water_m3:'d_water',waste_kg:'d_waste',pickup_km:'d_pk_in',pickup_in_km:'d_pk_in',pickup_out_km:'d_pk_out',truck6_km:'d_t6',truck10_km:'d_t10',coffee_wet_kg:'d_wet_kg',coffee_dry_kg:'d_dry_kg'};
+var AI_FIELD_MAP={
+  diesel_l:{input:'d_diesel',label:'ดีเซล',unit:'ลิตร',scope:1},
+  petrol_l:{input:'d_petrol',label:'เบนซิน / แก๊สโซฮอล์',unit:'ลิตร',scope:1},
+  lpg_kg:{input:'d_lpg',label:'LPG',unit:'กก.',scope:1},
+  ng_kg:{input:'d_ng',label:'ก๊าซธรรมชาติ',unit:'กก.',scope:1},
+  wood_kg:{input:'d_wood',label:'ชีวมวล / ฟืน',unit:'กก.',scope:1},
+  kwh:{input:'d_kwh',label:'ไฟฟ้าจากโครงข่าย',unit:'kWh',scope:2},
+  solar_kwh:{input:'d_solar',label:'ไฟฟ้า Solar',unit:'kWh',scope:2},
+  water_m3:{input:'d_water',label:'น้ำประปา',unit:'m³',scope:3},
+  waste_kg:{input:'d_waste',label:'ของเสีย',unit:'กก.',scope:3},
+  pickup_km:{input:'d_pk_in',label:'รถกระบะ',unit:'กม.',scope:3},
+  pickup_in_km:{input:'d_pk_in',label:'รถกระบะขาเข้า',unit:'กม.',scope:3},
+  pickup_out_km:{input:'d_pk_out',label:'รถกระบะขาออก',unit:'กม.',scope:3},
+  truck6_km:{input:'d_t6',label:'รถ 6 ล้อ',unit:'กม.',scope:3},
+  truck10_km:{input:'d_t10',label:'รถ 10 ล้อ',unit:'กม.',scope:3},
+  coffee_wet_kg:{input:'d_wet_kg',label:'กาแฟ Wet / เชอร์รี่สด',unit:'กก.',scope:3},
+  coffee_dry_kg:{input:'d_dry_kg',label:'กาแฟ Dry / กะลาแห้ง',unit:'กก.',scope:3}
+};
 
 async function readAI(){
-  var docTypeEl=document.getElementById('docType');
-  if(!docTypeEl || !docTypeEl.value){
-    alert('⚠️ กรุณาเลือกประเภทเอกสารก่อนให้ AI อ่านและคำนวณ');
-    if(docTypeEl) docTypeEl.focus();
-    return;
+  if(!aiImages.length){showAIError('กรุณาเพิ่มรูปอย่างน้อย 1 ใบ');return;}
+
+  var btn=document.getElementById('btnAI'), totals={}, bills=[], errors=[];
+  btn.disabled=true;
+  document.getElementById('loadBar').classList.add('show');
+  document.getElementById('aiResult').style.display='none';
+  document.getElementById('aiErr').style.display='none';
+
+  for(var i=0;i<aiImages.length;i++){
+    btn.textContent='⏳ Gemini กำลังอ่าน '+(i+1)+' / '+aiImages.length+' ใบ';
+    try{
+      var resp=await fetch(AI_ENDPOINT,{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({image:aiImages[i].data,docType:aiImages[i].docType||'auto'})
+      });
+      var text=await resp.text(), data;
+      try{data=JSON.parse(text)}catch(e){throw new Error('Server ตอบกลับไม่ถูกต้อง')}
+      if(!resp.ok)throw new Error(data.error||('HTTP '+resp.status));
+
+      var valid=(Array.isArray(data.fields)?data.fields:[]).filter(function(f){
+        return f && AI_FIELD_MAP[f.ef_key] && Number.isFinite(Number(f.value)) && Number(f.value)>0;
+      });
+      if(!valid.length)throw new Error(data.notes||'ไม่พบค่าที่ระบบรองรับ');
+
+      valid.forEach(function(f){
+        if(!totals[f.ef_key])totals[f.ef_key]=0;
+        totals[f.ef_key]+=Number(f.value);
+      });
+      bills.push({name:aiImages[i].name,fields:valid,notes:data.notes||'',date:data.date||'',doc_type:data.doc_type||'auto'});
+    }catch(err){
+      errors.push('ใบ '+(i+1)+' '+aiImages[i].name+': '+err.message);
+    }
   }
-  if(!imgB64)return;
-  var docType=document.getElementById('docType').value;
-  document.getElementById('btnAI').disabled=true;document.getElementById('btnAI').textContent='⏳ Gemini Vision กำลังอ่านภาพ...';
-  document.getElementById('loadBar').classList.add('show');document.getElementById('aiResult').style.display='none';document.getElementById('aiErr').style.display='none';
-  try{
-    var resp=await fetch(AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:imgB64,docType:docType})});
-    var raw=await resp.text(),data;
-    try{data=JSON.parse(raw);}catch(e){throw new Error('AI Server ส่งข้อมูลกลับมาไม่ถูกต้อง');}
-    if(!resp.ok)throw new Error(data.error||('HTTP '+resp.status));
-    _aiData=data;
-    var fields=Array.isArray(_aiData.fields)?_aiData.fields:[];
-    fields=fields.filter(f=>f&&AI_FIELD_MAP[f.ef_key]&&Number.isFinite(Number(f.value))&&Number(f.value)>=0);
-    _aiData.fields=fields;
-    if(!fields.length)throw new Error('ไม่พบข้อมูล Carbon ที่รองรับในภาพ');
-    document.getElementById('aiFields').innerHTML=fields.map(f=>`<div class="ai-field"><div class="af-label">${escapeHtml(f.key||f.ef_key)}</div><div class="af-val">${Number(f.value).toLocaleString('th-TH')}</div><div class="af-unit">${escapeHtml(f.unit||'')}</div></div>`).join('');
-    document.getElementById('aiNote').textContent=_aiData.notes?'📝 '+_aiData.notes:'';
+
+  var fields=Object.keys(totals).map(k=>({ef_key:k,value:totals[k]}));
+  if(!fields.length){
+    showAIError(errors.join(' | ')||'Gemini ไม่พบข้อมูลที่นำมาคำนวณได้');
+  }else{
+    _aiData={fields:fields,bills:bills,bill_count:bills.length,doc_type:'mixed'};
+    document.getElementById('aiFields').innerHTML=
+      `<div class="ai-field"><div class="af-label">อ่านสำเร็จ</div><div class="af-val">${bills.length}/${aiImages.length}</div><div class="af-unit">บิล</div></div>`+
+      fields.map(function(f,idx){
+        var m=AI_FIELD_MAP[f.ef_key];
+        var opts=Object.keys(AI_FIELD_MAP).map(function(k){
+          var x=AI_FIELD_MAP[k];
+          return `<option value="${k}" ${k===f.ef_key?'selected':''}>Scope ${x.scope} · ${escapeHtml(x.label)} (${escapeHtml(x.unit)})</option>`;
+        }).join('');
+        return `<div class="ai-field" style="grid-column:1/-1;display:grid;grid-template-columns:minmax(180px,1fr) 150px;gap:8px;align-items:end">
+          <label style="font-size:11px;font-weight:700">AI ตรวจพบ
+            <select onchange="editAIFieldType(${idx},this.value)" style="width:100%;margin-top:4px;padding:8px;border:1px solid #d6d3d1;border-radius:8px">${opts}</select>
+          </label>
+          <label style="font-size:11px;font-weight:700">ปริมาณ
+            <input type="number" step="any" min="0" value="${Number(f.value)}" oninput="editAIFieldValue(${idx},this.value)" style="width:100%;margin-top:4px;padding:8px;border:1px solid #d6d3d1;border-radius:8px">
+          </label>
+        </div>`;
+      }).join('');
+    document.getElementById('aiNote').textContent=errors.length?'ข้ามบางใบ: '+errors.join(' | '):'✓ พร้อมนำข้อมูลทุก Scope เข้าฟอร์ม';
     document.getElementById('aiResult').style.display='block';
-  }catch(err){
-    document.getElementById('aiErr').style.display='block';
-    document.getElementById('aiErr').innerHTML='⚠️ Gemini Vision อ่านไม่ได้: '+escapeHtml(err.message)+'<br><b>ใช้ส่วน “กรอกเองเมื่อ AI อ่านไม่ได้” ด้านล่างได้ทันที</b>';
-  }finally{
-    updateAIButtonState();document.getElementById('btnAI').textContent='✨ Gemini Vision อ่านและดึงข้อมูล Carbon';document.getElementById('loadBar').classList.remove('show');
   }
+
+  document.getElementById('loadBar').classList.remove('show');
+  btn.textContent='✨ Gemini Vision อ่านทุกบิลและดึงข้อมูล Carbon';
+  updateAIButtonState();
+}
+function showAIError(msg){
+  var e=document.getElementById('aiErr');
+  if(e){e.style.display='block';e.textContent='⚠️ '+msg;}
 }
 
+function editAIFieldType(index,newKey){
+  if(!_aiData||!_aiData.fields||!_aiData.fields[index]||!AI_FIELD_MAP[newKey])return;
+  _aiData.fields[index].ef_key=newKey;
+  refreshAIEditSummary();
+}
+function editAIFieldValue(index,value){
+  if(!_aiData||!_aiData.fields||!_aiData.fields[index])return;
+  var n=Number(value);
+  _aiData.fields[index].value=Number.isFinite(n)&&n>=0?n:0;
+}
+function refreshAIEditSummary(){
+  var scopes=new Set();
+  (_aiData.fields||[]).forEach(function(f){
+    var m=AI_FIELD_MAP[f.ef_key];if(m)scopes.add(m.scope);
+  });
+  var note=document.getElementById('aiNote');
+  if(note)note.textContent='✓ ตรวจสอบ/แก้ประเภทและปริมาณได้ก่อนนำเข้า · '+Array.from(scopes).sort().map(function(s){return 'Scope '+s}).join(' + ');
+}
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));}
 
 function importAI(){
-  if(!_aiData||!_aiData.fields)return;
-  _aiData.fields.forEach(f=>addToDailyField(f.ef_key,Number(f.value)||0));
-  if(_aiData.date&&/^\d{4}-\d{2}-\d{2}$/.test(_aiData.date)){var d=new Date(_aiData.date+'T12:00:00');if(!isNaN(d))currentDate=d;updateDateLabel();}
-  document.getElementById('d_note').value='นำเข้าจาก Gemini Vision: '+(_aiData.doc_type||'เอกสาร')+(_aiData.notes?' | '+_aiData.notes:'');
-  calcDaily();goPage('daily');
+  if(!_aiData||!Array.isArray(_aiData.fields)||!_aiData.fields.length){showAIError('ยังไม่มีผลจาก AI');return;}
+  resetDailyInputs(false);
+  var scopes=new Set();
+  _aiData.fields.forEach(function(f){
+    var m=AI_FIELD_MAP[f.ef_key]; if(!m)return;
+    var el=document.getElementById(m.input); if(!el)return;
+    el.value=String(Number(f.value.toFixed(3)));
+    scopes.add(m.scope);
+  });
+  var note=document.getElementById('d_note');
+  if(note)note.value='Gemini Vision: '+(_aiData.bill_count||1)+' บิล | '+Array.from(scopes).sort().map(x=>'Scope '+x).join(' + ');
+  calcDaily();
+  goPage('daily');
 }
-
 function addToDailyField(key,value){var id=AI_FIELD_MAP[key],el=document.getElementById(id);if(!el)return false;el.value=((parseFloat(el.value)||0)+value).toFixed(2);return true;}
 var MANUAL_UNITS={diesel_l:'ลิตร',petrol_l:'ลิตร',lpg_kg:'กก.',ng_kg:'กก.',wood_kg:'กก.',kwh:'kWh',solar_kwh:'kWh',water_m3:'m³',waste_kg:'กก.',pickup_in_km:'กม.',pickup_out_km:'กม.',truck6_km:'กม.',truck10_km:'กม.',coffee_wet_kg:'กก.',coffee_dry_kg:'กก.'};
 function updateManualUnit(){var k=document.getElementById('manualEfKey').value;document.getElementById('manualUnit').textContent=MANUAL_UNITS[k]||'';}
@@ -2032,24 +2231,9 @@ updateManualUnit();
 
 function updateAIButtonState(){
   var btn=document.getElementById('btnAI');
-  var dt=document.getElementById('docType');
-  var warn=document.getElementById('docTypeWarn');
-  var selected=!!(dt && dt.value);
-  if(btn) btn.disabled=!(imgB64 && selected);
-  if(warn) warn.style.display=selected?'none':'block';
-  if(dt){
-    dt.style.borderColor=selected?'':'#dc2626';
-    dt.style.boxShadow=selected?'':'0 0 0 2px rgba(220,38,38,.08)';
-  }
+  if(btn)btn.disabled=aiImages.length===0;
 }
-document.addEventListener('DOMContentLoaded',function(){
-  var dt=document.getElementById('docType');
-  if(dt){
-    dt.value='';
-    dt.addEventListener('change',updateAIButtonState);
-  }
-  updateAIButtonState();
-});
+document.addEventListener('DOMContentLoaded',function(){updateAIButtonState();});
 
 // ===== ANNUAL STATE PERSISTENCE (facility info + energy + logistics) =====
 
