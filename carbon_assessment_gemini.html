@@ -416,6 +416,25 @@ hr.div{border:none;border-top:1px solid var(--border);margin:10px 0}
 .multi-item .mi-rm{position:absolute;right:3px;top:3px;border:0;border-radius:50%;width:23px;height:23px;background:#fff;color:#dc2626;box-shadow:0 1px 6px rgba(0,0,0,.18);cursor:pointer}
 .scan-daily-card{border:1px dashed #86efac;background:#f0fdf4}
 
+
+
+/* ===== V27 realtime status + minimal notification (function-only addition) ===== */
+.ct-live-wrap{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ct-live-pill{display:inline-flex;align-items:center;gap:5px;border:1px solid #ffffff22;background:#ffffff0d;color:#e7e5e4;border-radius:999px;padding:4px 8px;font-size:9.5px;white-space:nowrap}
+.ct-live-dot{width:7px;height:7px;border-radius:50%;display:inline-block;background:#22c55e;box-shadow:0 0 0 2px #22c55e22}
+.ct-live-dot.processing{background:#3b82f6}.ct-live-dot.waiting{background:#eab308}.ct-live-dot.offline{background:#ef4444}
+.ct-toast-layer{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;padding:18px;pointer-events:none;background:rgba(28,25,23,.08)}
+.ct-toast-layer.show{display:flex}
+.ct-toast{width:min(92vw,390px);background:rgba(255,255,255,.97);border:1px solid var(--border);border-radius:14px;box-shadow:0 18px 55px rgba(28,25,23,.18);padding:14px 16px;display:flex;gap:11px;align-items:flex-start;animation:ctPop .18s ease-out}
+.ct-toast-icon{font-size:20px;line-height:1.2}.ct-toast-title{font-size:13px;font-weight:700}.ct-toast-msg{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.5;word-break:break-word}
+@keyframes ctPop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.manual-row{display:grid;grid-template-columns:minmax(180px,1.35fr) minmax(110px,.65fr) minmax(160px,1fr) 34px;gap:8px;align-items:end;margin-bottom:9px}
+.manual-rm{height:34px;border:1px solid #fecaca;background:#fff;color:#b91c1c;border-radius:8px;cursor:pointer;font-size:16px}
+.manual-rm:hover{background:#fef2f2}
+.manual-actions{display:flex;gap:8px;flex-wrap:wrap}.manual-actions .btn-o,.manual-actions .btn-p{flex:1;min-width:160px;margin-top:0}
+@media(max-width:900px){.topbar{height:auto;min-height:52px;padding-top:7px;padding-bottom:7px;gap:8px}.ct-live-wrap{max-width:56%}.layout{min-height:calc(100vh - 52px)}}
+@media(max-width:700px){.topbar{align-items:flex-start}.topbar-brand p{display:none}.ct-live-wrap{max-width:68%;gap:4px}.ct-live-pill{font-size:8.5px;padding:3px 6px}.tgo-pill{display:none}.manual-row{grid-template-columns:1fr 1fr}.manual-row .manual-note{grid-column:1/-1}.manual-rm{grid-column:2;justify-self:end;width:40px}.g2,.g3,.g4{grid-template-columns:1fr 1fr}}
+@media(max-width:430px){.topbar{padding-left:12px;padding-right:12px}.topbar-brand h1{font-size:12px}.ct-live-wrap{max-width:72%}.ct-live-pill{font-size:8px}.manual-row{grid-template-columns:1fr}.manual-row .manual-note,.manual-rm{grid-column:1}.manual-rm{justify-self:stretch;width:100%}.g2,.g3,.g4,.ai-fields{grid-template-columns:1fr}}
 </style>
 
 
@@ -446,7 +465,12 @@ window.alert = function(){};
 
   </div>
 
-  <span class="tgo-pill">TGO EF 2565–2566</span>
+  <div class="ct-live-wrap" aria-label="สถานะระบบแบบเรียลไทม์">
+    <span class="ct-live-pill" id="ctOnline">👥 ผู้ใช้งาน 1 คน</span>
+    <span class="ct-live-pill" id="ctAI"><span class="ct-live-dot" id="ctAIDot"></span> 🤖 พร้อมใช้งาน</span>
+    <span class="ct-live-pill" id="ctQueue">⏳ Queue 0</span>
+    <span class="tgo-pill">TGO EF 2565–2566</span>
+  </div>
 
 </div>
 
@@ -860,18 +884,12 @@ window.alert = function(){};
 
   <div class="card">
     <div class="card-title">✍️ กรอกเองเมื่อ AI อ่านไม่ได้</div>
-    <div class="page-sub" style="margin-bottom:10px">เลือกชนิดข้อมูล ใส่ตัวเลขและหน่วย แล้วนำเข้าฟอร์มได้ทันที โดยไม่ต้องสแกนภาพ</div>
-    <div class="g3">
-      <div class="f"><label>ข้อมูลที่ต้องการกรอก</label><select id="manualEfKey" onchange="updateManualUnit()">
-        <option value="diesel_l">ดีเซล B7</option><option value="petrol_l">เบนซิน E10</option><option value="lpg_kg">LPG</option><option value="ng_kg">ก๊าซธรรมชาติ NG</option><option value="wood_kg">ฟืน/แกลบ</option>
-        <option value="kwh">ไฟฟ้าที่ใช้</option><option value="solar_kwh">Solar</option><option value="water_m3">น้ำประปา</option><option value="waste_kg">ขยะฝังกลบ</option>
-        <option value="pickup_in_km">รถกระบะ inbound</option><option value="pickup_out_km">รถกระบะ outbound</option><option value="truck6_km">รถบรรทุก 6 ล้อ</option><option value="truck10_km">รถบรรทุก 10 ล้อ</option>
-        <option value="coffee_wet_kg">กาแฟดิบ Wet รับเข้า</option><option value="coffee_dry_kg">กาแฟแห้ง Dry รับเข้า</option>
-      </select></div>
-      <div class="f"><label>จำนวน</label><input type="number" id="manualValue" min="0" step="0.01" placeholder="0"><div class="hint" id="manualUnit">ลิตร</div></div>
-      <div class="f"><label>หมายเหตุ</label><input type="text" id="manualNote" placeholder="เช่น บิลเลขที่ 001"></div>
+    <div class="page-sub" style="margin-bottom:10px">เพิ่มได้หลายรายการ แล้วนำเข้าฟอร์มพร้อมกันได้ทันที โดยไม่ต้องสแกนภาพ</div>
+    <div id="manualRows"></div>
+    <div class="manual-actions">
+      <button class="btn-o" type="button" onclick="addManualRow()">＋ เพิ่มรายการ</button>
+      <button class="btn-p" type="button" onclick="importManual()">📥 นำข้อมูลที่กรอกเข้าฟอร์ม</button>
     </div>
-    <button class="btn-o" style="width:100%" onclick="importManual()">📥 นำข้อมูลที่กรอกเข้าฟอร์ม</button>
   </div>
 
   <div class="card">
@@ -2756,6 +2774,105 @@ function exportAllocCSV(){
   </div>
 </div>
 
+
+
+<div id="ctToastLayer" class="ct-toast-layer" aria-live="polite">
+  <div class="ct-toast">
+    <div class="ct-toast-icon" id="ctToastIcon">✓</div>
+    <div><div class="ct-toast-title" id="ctToastTitle">แจ้งเตือน</div><div class="ct-toast-msg" id="ctToastMsg"></div></div>
+  </div>
+</div>
+
+<script>
+// ===== Carbon Track V27 client functions =====
+(function(){
+  var toastTimer=null;
+  window.ctNotify=function(message,type,title){
+    var layer=document.getElementById('ctToastLayer'); if(!layer)return;
+    var map={success:['✅','สำเร็จ'],warning:['⚠️','แจ้งเตือน'],error:['❌','เกิดข้อผิดพลาด'],info:['ℹ️','แจ้งเตือน']};
+    var m=map[type]||map.info;
+    document.getElementById('ctToastIcon').textContent=m[0];
+    document.getElementById('ctToastTitle').textContent=title||m[1];
+    document.getElementById('ctToastMsg').textContent=String(message||'');
+    layer.classList.add('show');
+    clearTimeout(toastTimer); toastTimer=setTimeout(function(){layer.classList.remove('show')},2600);
+  };
+  window.alert=function(msg){ctNotify(msg,String(msg).includes('✅')?'success':'warning')};
+  document.getElementById('ctToastLayer')?.addEventListener('click',function(){this.classList.remove('show')});
+
+  var lastAI='';
+  function paintStatus(st){
+    if(!st)return;
+    var online=document.getElementById('ctOnline'), ai=document.getElementById('ctAI'), q=document.getElementById('ctQueue'), dot=document.getElementById('ctAIDot');
+    if(online)online.textContent='👥 ผู้ใช้งาน '+Math.max(0,Number(st.online)||0)+' คน';
+    if(q)q.textContent='⏳ Queue '+Math.max(0,Number(st.queue)||0);
+    var state=st.ai||'offline', label='ไม่พร้อมใช้งาน', cls='offline';
+    if(state==='ready'){label='พร้อมใช้งาน';cls='';}
+    else if(state==='processing'){label='กำลังวิเคราะห์...';cls='processing';}
+    else if(state==='waiting'){label='รอโควตา '+Math.max(0,Number(st.retryAfter)||0)+' วินาที';cls='waiting';}
+    else {label='ไม่พร้อมใช้งาน';cls='offline';}
+    if(ai)ai.childNodes[ai.childNodes.length-1].textContent=' 🤖 '+label;
+    if(dot)dot.className='ct-live-dot '+cls;
+    lastAI=state;
+  }
+  function connectLive(){
+    if(!window.EventSource){pollStatus();return;}
+    var es=new EventSource('/api/live');
+    es.onmessage=function(e){try{paintStatus(JSON.parse(e.data))}catch(_){}};
+    es.onerror=function(){
+      paintStatus({online:0,queue:0,ai:'offline'});
+      es.close(); setTimeout(connectLive,2500);
+    };
+  }
+  function pollStatus(){
+    fetch('/api/status',{cache:'no-store'}).then(r=>r.json()).then(paintStatus).catch(()=>paintStatus({online:0,queue:0,ai:'offline'}));
+    setTimeout(pollStatus,2000);
+  }
+
+  var manualOptions = Object.keys(AI_FIELD_MAP).map(function(k){
+    var m=AI_FIELD_MAP[k]; return '<option value="'+k+'">Scope '+m.scope+' · '+escapeHtml(m.label)+'</option>';
+  }).join('');
+  window.addManualRow=function(key,value,note){
+    var wrap=document.getElementById('manualRows'); if(!wrap)return;
+    var row=document.createElement('div'); row.className='manual-row';
+    row.innerHTML='<div class="f"><label>ข้อมูลที่ต้องการกรอก</label><select class="manual-key">'+manualOptions+'</select></div>'+ 
+      '<div class="f"><label>จำนวน</label><input class="manual-value" type="number" min="0" step="any" placeholder="0"><div class="hint manual-unit"></div></div>'+ 
+      '<div class="f manual-note"><label>หมายเหตุ</label><input class="manual-note-input" type="text" placeholder="เช่น บิลเลขที่ 001"></div>'+ 
+      '<button type="button" class="manual-rm" title="ลบรายการ">×</button>';
+    wrap.appendChild(row);
+    var sel=row.querySelector('.manual-key'), val=row.querySelector('.manual-value'), nt=row.querySelector('.manual-note-input');
+    if(key&&AI_FIELD_MAP[key])sel.value=key; if(value!=null)val.value=value; if(note)nt.value=note;
+    function unit(){var m=AI_FIELD_MAP[sel.value];row.querySelector('.manual-unit').textContent=m?m.unit:'';}
+    sel.addEventListener('change',unit); unit();
+    row.querySelector('.manual-rm').onclick=function(){ if(wrap.children.length>1)row.remove(); else {val.value='';nt.value='';} };
+  };
+  window.addToDailyField=function(key,value){
+    var m=AI_FIELD_MAP[key], el=m&&document.getElementById(m.input); if(!el)return false;
+    el.value=((parseFloat(el.value)||0)+Number(value||0)).toFixed(2); return true;
+  };
+  window.importManual=function(){
+    var rows=[].slice.call(document.querySelectorAll('#manualRows .manual-row')), added=0, notes=[];
+    rows.forEach(function(row){
+      var k=row.querySelector('.manual-key').value, v=parseFloat(row.querySelector('.manual-value').value), n=row.querySelector('.manual-note-input').value.trim();
+      if(Number.isFinite(v)&&v>0&&addToDailyField(k,v)){added++;if(n)notes.push(n);}
+    });
+    if(!added){ctNotify('กรุณากรอกจำนวนมากกว่า 0 อย่างน้อย 1 รายการ','warning');return;}
+    var note=document.getElementById('d_note'); if(note)note.value=notes.length?'กรอกเอง: '+notes.join(' | '):'กรอกเองจากหน้าอ่านภาพ';
+    calcDaily(); goPage('daily'); ctNotify('นำข้อมูล '+added+' รายการเข้าฟอร์มแล้ว','success');
+  };
+
+  var oldShowAIError=window.showAIError;
+  window.showAIError=function(msg){
+    if(oldShowAIError)oldShowAIError(msg);
+    ctNotify(msg,'error','AI ไม่สามารถอ่านเอกสารได้');
+  };
+
+  document.addEventListener('DOMContentLoaded',function(){
+    if(!document.querySelector('#manualRows .manual-row'))addManualRow();
+    connectLive();
+  });
+})();
+</script>
 </body>
 
 </html>
