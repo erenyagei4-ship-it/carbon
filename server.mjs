@@ -31,79 +31,17 @@ const allowedKeys = [
   'coffee_wet_kg','coffee_dry_kg'
 ];
 
-// ===== Carbon Track realtime state =====
+// ===== CarbonTrack V28 realtime status =====
 const liveClients = new Map();
-let activeAI = 0;
-let queuedAI = 0;
+let onlineUsers = 0;
+let queueCount = 0;
 let aiStatus = 'ready'; // ready | processing | waiting | offline
-let aiRetryUntil = 0;
-let aiLastError = '';
-let aiLock = Promise.resolve();
-
-function retrySeconds(){
-  return Math.max(0, Math.ceil((aiRetryUntil - Date.now()) / 1000));
-}
-function statusPayload(){
-  const wait = retrySeconds();
-  if(aiStatus === 'waiting' && wait <= 0){
-    aiStatus = activeAI > 0 ? 'processing' : 'ready';
-    aiRetryUntil = 0;
-    aiLastError = '';
-  }
-  return {
-    online: liveClients.size,
-    queue: queuedAI,
-    ai: aiStatus,
-    retryAfter: retrySeconds(),
-    error: aiLastError,
-    model: MODEL,
-    time: Date.now()
-  };
-}
-function broadcastStatus(){
-  const payload = `data: ${JSON.stringify(statusPayload())}\n\n`;
-  for(const [id,res] of liveClients){
-    try{ res.write(payload); }
-    catch{ liveClients.delete(id); }
-  }
-}
-function setAIStatus(status,error=''){
-  aiStatus = status;
-  aiLastError = error;
-  broadcastStatus();
-}
-function parseRetrySeconds(data){
-  const msg = String(data?.error?.message || '');
-  const m = msg.match(/retry(?:\s+in)?\s+([0-9.]+)s/i) || msg.match(/Please retry in ([0-9.]+)s/i);
-  if(m) return Math.max(1,Math.ceil(Number(m[1])));
-  const details = data?.error?.details || [];
-  for(const d of details){
-    const delay = d?.retryDelay || d?.metadata?.retryDelay;
-    const dm = String(delay || '').match(/([0-9.]+)s/);
-    if(dm) return Math.max(1,Math.ceil(Number(dm[1])));
-  }
-  return 60;
-}
-async function withAIQueue(task){
-  queuedAI++;
-  broadcastStatus();
-  let release;
-  const previous = aiLock;
-  aiLock = new Promise(r=>{ release=r; });
-  await previous;
-  queuedAI = Math.max(0,queuedAI-1);
-  activeAI++;
-  if(aiStatus !== 'waiting') setAIStatus('processing');
-  else broadcastStatus();
-  try{ return await task(); }
-  finally{
-    activeAI = Math.max(0,activeAI-1);
-    release();
-    if(aiStatus === 'processing') setAIStatus(activeAI ? 'processing' : 'ready');
-    else broadcastStatus();
-  }
-}
-setInterval(broadcastStatus,1000);
+let retryAfter = 0;
+let lastAIError = '';
+function statusPayload(){ return {online:onlineUsers,queue:queueCount,ai:aiStatus,retryAfter,lastError:lastAIError,time:Date.now()}; }
+function broadcastStatus(){ const msg=`data:${JSON.stringify(statusPayload())}\n\n`; for(const r of liveClients.values()){ try{r.write(msg)}catch{} } }
+function setAIStatus(status,error=''){ aiStatus=status; lastAIError=error; broadcastStatus(); }
+setInterval(()=>{ if(aiStatus==='waiting'){ if(retryAfter>0) retryAfter--; else {aiStatus=queueCount>0?'processing':'ready';lastAIError='';} broadcastStatus(); } },1000);
 
 function send(res,status,data,type='application/json; charset=utf-8'){
   res.writeHead(status,{
@@ -141,32 +79,13 @@ function extractText(data){
 }
 
 const server = http.createServer(async (req,res)=>{
-  const pathname = (req.url || '/').split('?')[0];
-
-  if(req.method === 'GET' && pathname === '/api/status'){
-    return send(res,200,statusPayload());
+  if(req.method === 'GET' && req.url === '/api/status') return send(res,200,statusPayload());
+  if(req.method === 'GET' && req.url === '/api/live'){
+    res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-cache, no-transform','Connection':'keep-alive','Access-Control-Allow-Origin':'*'});
+    const id=Math.random().toString(36).slice(2); liveClients.set(id,res); onlineUsers++; res.write(`data:${JSON.stringify(statusPayload())}\n\n`); broadcastStatus();
+    const keep=setInterval(()=>{try{res.write(': keepalive\n\n')}catch{}},20000);
+    req.on('close',()=>{clearInterval(keep);if(liveClients.delete(id)){onlineUsers=Math.max(0,onlineUsers-1);broadcastStatus();}}); return;
   }
-
-  if(req.method === 'GET' && pathname === '/api/live'){
-    res.writeHead(200,{
-      'Content-Type':'text/event-stream; charset=utf-8',
-      'Cache-Control':'no-cache, no-transform',
-      'Connection':'keep-alive',
-      'Access-Control-Allow-Origin':'*'
-    });
-    const id = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-    liveClients.set(id,res);
-    res.write(`data: ${JSON.stringify(statusPayload())}\n\n`);
-    broadcastStatus();
-    const keepAlive=setInterval(()=>{ try{res.write(': ping\n\n');}catch{} },20000);
-    req.on('close',()=>{
-      clearInterval(keepAlive);
-      liveClients.delete(id);
-      broadcastStatus();
-    });
-    return;
-  }
-
   if(req.method === 'OPTIONS'){
     res.writeHead(204,{
       'Access-Control-Allow-Origin':'*',
@@ -181,6 +100,7 @@ const server = http.createServer(async (req,res)=>{
   }
 
   if(req.method === 'POST' && req.url === '/api/read-carbon-document'){
+    queueCount++; setAIStatus('processing');
     try{
       const {image,docType} = JSON.parse(await readBody(req));
       const img = imageParts(image);
@@ -278,44 +198,35 @@ coffee_dry_kg=กาแฟ Dry/กะลา/เมล็ดแห้ง kg
       const apiUrl =
         `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`;
 
-      const {r,data} = await withAIQueue(async()=>{
-        const r = await fetch(apiUrl,{
-          method:'POST',
-          headers:{
-            'x-goog-api-key':GEMINI_API_KEY,
-            'Content-Type':'application/json'
-          },
-          body:JSON.stringify({
-            contents:[{
-              role:'user',
-              parts:[
-                {inlineData:{mimeType:img.mimeType,data:img.data}},
-                {text:prompt}
-              ]
-            }],
-            generationConfig:{
-              responseMimeType:'application/json',
-              responseSchema:schema
-            }
-          })
-        });
-        let data={};
-        try{ data=await r.json(); }catch{}
-        if(!r.ok){
-          const message=data?.error?.message || `Gemini API HTTP ${r.status}`;
-          if(r.status===429){
-            const sec=parseRetrySeconds(data);
-            aiRetryUntil=Date.now()+(sec*1000);
-            setAIStatus('waiting',message);
-          }else if(r.status===401 || r.status===403){
-            setAIStatus('offline','API Key ไม่ถูกต้องหรือไม่มีสิทธิ์ใช้งาน');
-          }else if(r.status>=500){
-            setAIStatus('offline',message);
+      const r = await fetch(apiUrl,{
+        method:'POST',
+        headers:{
+          'x-goog-api-key':GEMINI_API_KEY,
+          'Content-Type':'application/json'
+        },
+        body:JSON.stringify({
+          contents:[{
+            role:'user',
+            parts:[
+              {inlineData:{mimeType:img.mimeType,data:img.data}},
+              {text:prompt}
+            ]
+          }],
+          generationConfig:{
+            responseMimeType:'application/json',
+            responseSchema:schema
           }
-          const err=new Error(message); err.httpStatus=r.status; throw err;
-        }
-        return {r,data};
+        })
       });
+
+      const data = await r.json();
+      if(!r.ok){
+        const msg=data?.error?.message || `Gemini API HTTP ${r.status}`;
+        if(r.status===429){ retryAfter=60; setAIStatus('waiting',msg); }
+        else if(r.status===401 || r.status===403){ setAIStatus('offline','API Key ไม่ถูกต้องหรือไม่มีสิทธิ์ใช้งาน'); }
+        else if(r.status>=500){ setAIStatus('offline',msg); }
+        throw new Error(msg);
+      }
 
       const text = extractText(data);
       if(!text) throw new Error('Gemini ไม่ส่งผลลัพธ์กลับมา');
@@ -325,6 +236,7 @@ coffee_dry_kg=กาแฟ Dry/กะลา/เมล็ดแห้ง kg
       catch { throw new Error('Gemini ส่ง JSON ที่อ่านไม่ได้'); }
 
       if(out.relevant === false && (!Array.isArray(out.fields) || out.fields.length===0)){
+        queueCount=Math.max(0,queueCount-1); if(aiStatus==='processing')setAIStatus(queueCount>0?'processing':'ready'); else broadcastStatus();
         return send(res,422,{
           error: out.reject_reason || 'เอกสารนี้ไม่เกี่ยวข้องกับ Carbon Assessment กรุณาอัปโหลดบิลหรือเอกสารที่เกี่ยวกับพลังงาน เชื้อเพลิง น้ำ กาแฟ ขนส่ง ของเสีย หรือกิจกรรมที่ใช้คำนวณคาร์บอน',
           irrelevant_document:true,
@@ -342,14 +254,11 @@ coffee_dry_kg=กาแฟ Dry/กะลา/เมล็ดแห้ง kg
           ef_key:f.ef_key
         }));
 
+      queueCount=Math.max(0,queueCount-1); if(aiStatus==='processing')setAIStatus(queueCount>0?'processing':'ready'); else broadcastStatus();
       return send(res,200,out);
     }catch(e){
-      const status = e?.httpStatus===429 ? 429 : (e?.httpStatus===401 || e?.httpStatus===403 ? e.httpStatus : 500);
-      return send(res,status,{
-        error:e?.message || 'Gemini Vision อ่านเอกสารไม่สำเร็จ',
-        ai_status:aiStatus,
-        retry_after:retrySeconds()
-      });
+      queueCount=Math.max(0,queueCount-1); if(aiStatus==='processing')setAIStatus(queueCount>0?'processing':'ready'); else broadcastStatus();
+      return send(res,500,{error:e?.message || 'Gemini Vision อ่านเอกสารไม่สำเร็จ'});
     }
   }
 
